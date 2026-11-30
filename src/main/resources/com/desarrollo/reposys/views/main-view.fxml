@@ -7,7 +7,6 @@
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.ToolBar?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.input.KeyCodeCombination?>
@@ -16,7 +15,7 @@
             fx:controller="com.desarrollo.reposys.controller.MainController">
     <top>
         <VBox>
-            <MenuBar>
+            <MenuBar styleClass="barra-menu">
                 <menus>
                     <Menu text="Archivo">
                         <items>
@@ -45,14 +44,6 @@
                     </Menu>
                 </menus>
             </MenuBar>
-            <ToolBar>
-                <items>
-                    <Button text="Inicio" onAction="#irInicio"/>
-                    <Button text="Nuevo pedido" onAction="#irPedidos"/>
-                    <Button text="Clientes" onAction="#irClientes"/>
-                    <Button text="Pagos" onAction="#irPagos"/>
-                </items>
-            </ToolBar>
         </VBox>
     </top>
     <left>

@@ -22,6 +22,31 @@
 .boton-menu:hover { -fx-background-color: #6b403c; }
 .boton-menu.activo { -fx-background-color: #c97b63; -fx-text-fill: white; }
 
+/* Barra de menú superior: mismo café de la barra lateral para que se lean como un solo marco */
+.barra-menu {
+    -fx-background-color: #4a2c2a;
+    -fx-padding: 2 8;
+    -fx-border-color: transparent transparent #6b403c transparent;
+}
+.barra-menu .menu .label { -fx-text-fill: #f3e6da; }
+.barra-menu .menu:hover,
+.barra-menu .menu:showing { -fx-background-color: #6b403c; -fx-background-radius: 4; }
+
+/* Menús desplegables */
+.context-menu {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 3);
+}
+.menu-item { -fx-padding: 6 14; -fx-background-radius: 4; }
+.menu-item .label { -fx-text-fill: #4a2c2a; }
+.menu-item .accelerator-text { -fx-text-fill: #7a6a5f; }
+.menu-item:focused { -fx-background-color: #c97b63; }
+.menu-item:focused .label,
+.menu-item:focused .accelerator-text { -fx-text-fill: white; }
+.menu-item:disabled .label { -fx-text-fill: #b8aaa0; }
+
 .titulo { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #4a2c2a; }
 .subtitulo { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #4a2c2a; }
 .nota { -fx-text-fill: #7a6a5f; }
