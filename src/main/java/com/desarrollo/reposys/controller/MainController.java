@@ -47,7 +47,7 @@ public class MainController {
     }
 
     private void abrir(String fxml, String titulo) {
-        marcarActivo(titulo.split(" — ")[0]);
+        marcarActivo(titulo.contains(" — ") ? titulo.substring(0, titulo.indexOf(" — ")) : titulo);
         URL recurso = ReposysApplication.class.getResource("views/" + fxml);
         if (recurso == null) {
             raiz.setCenter(enConstruccion(titulo));

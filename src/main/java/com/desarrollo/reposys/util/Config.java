@@ -1,7 +1,7 @@
 package com.desarrollo.reposys.util;
 
 import java.io.IOException;
-import java.io.Reader;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -11,7 +11,9 @@ import java.util.Properties;
 public final class Config {
 
     private static final String ARCHIVO = "config.properties";
-    private static final Properties PROPIEDADES = cargar();
+    private static class CargaPerezosa {
+        private static final Properties PROPIEDADES = cargar();
+    }
 
     private Config() {
     }
@@ -30,7 +32,7 @@ public final class Config {
             String valor = System.getenv(variable);
             if (valor != null && !valor.isBlank()) return Optional.of(valor);
         }
-        return Optional.ofNullable(PROPIEDADES.getProperty(clave));
+        return Optional.ofNullable(CargaPerezosa.PROPIEDADES.getProperty(clave));
     }
 
     public static boolean supabaseConfigurado() {
@@ -47,7 +49,7 @@ public final class Config {
         Properties propiedades = new Properties();
         Path ruta = Path.of(System.getProperty("user.dir"), ARCHIVO);
         if (Files.isRegularFile(ruta)) {
-            try (Reader lector = Files.newBufferedReader(ruta)) {
+            try (InputStream lector = Files.newInputStream(ruta)) {
                 propiedades.load(lector);
             } catch (IOException e) {
                 // Un archivo ilegible no debe impedir que la aplicación arranque: se trabaja sin la nube.
