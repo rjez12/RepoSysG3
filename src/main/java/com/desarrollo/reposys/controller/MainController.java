@@ -22,23 +22,32 @@ public class MainController {
 
     @FXML
     private void initialize() {
-        abrir("inicio-view.fxml", "Inicio", null);
+        abrir("inicio-view.fxml", "Inicio");
     }
 
     // Persona 1 (Jesser): pedidos, clientes y pagos
-    @FXML private void irInicio(javafx.event.ActionEvent e) { abrir("inicio-view.fxml", "Inicio", e); }
-    @FXML private void irPedidos(javafx.event.ActionEvent e) { abrir("pedidos-view.fxml", "Pedidos — Jesser", e); }
-    @FXML private void irClientes(javafx.event.ActionEvent e) { abrir("clientes-view.fxml", "Clientes — Jesser", e); }
-    @FXML private void irPagos(javafx.event.ActionEvent e) { abrir("pagos-view.fxml", "Pagos — Jesser", e); }
+    @FXML private void irInicio(javafx.event.ActionEvent e) { abrir("inicio-view.fxml", "Inicio"); }
+    @FXML private void irPedidos(javafx.event.ActionEvent e) { abrir("pedidos-view.fxml", "Pedidos — Jesser"); }
+    @FXML private void irClientes(javafx.event.ActionEvent e) { abrir("clientes-view.fxml", "Clientes — Jesser"); }
+    @FXML private void irPagos(javafx.event.ActionEvent e) { abrir("pagos-view.fxml", "Pagos — Jesser"); }
 
     // Persona 2 (Jimmy): producción e inventario
-    @FXML private void irIngredientes(javafx.event.ActionEvent e) { abrir("ingredientes-view.fxml", "Ingredientes — Jimmy", e); }
-    @FXML private void irProductos(javafx.event.ActionEvent e) { abrir("productos-view.fxml", "Productos y recetas — Jimmy", e); }
-    @FXML private void irPlanificacion(javafx.event.ActionEvent e) { abrir("planificacion-view.fxml", "Planificación — Jimmy", e); }
-    @FXML private void irCompras(javafx.event.ActionEvent e) { abrir("compras-view.fxml", "Lista de compras — Jimmy", e); }
+    @FXML private void irIngredientes(javafx.event.ActionEvent e) { abrir("ingredientes-view.fxml", "Ingredientes — Jimmy"); }
+    @FXML private void irProductos(javafx.event.ActionEvent e) { abrir("productos-view.fxml", "Productos y recetas — Jimmy"); }
+    @FXML private void irPlanificacion(javafx.event.ActionEvent e) { abrir("planificacion-view.fxml", "Planificación — Jimmy"); }
+    @FXML private void irCompras(javafx.event.ActionEvent e) { abrir("compras-view.fxml", "Lista de compras — Jimmy"); }
 
-    private void abrir(String fxml, String titulo, javafx.event.ActionEvent evento) {
-        marcarActivo(evento);
+    @FXML private void salir() { javafx.application.Platform.exit(); }
+    @FXML private void acercaDe() {
+        javafx.scene.control.Alert alerta = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+        alerta.setTitle("Acerca de RepoSys");
+        alerta.setHeaderText("RepoSys");
+        alerta.setContentText("Sistema de gestión de repostería\nEquipo: Jesser Rodríguez y Jimmy Selva");
+        alerta.showAndWait();
+    }
+
+    private void abrir(String fxml, String titulo) {
+        marcarActivo(titulo.split(" — ")[0]);
         URL recurso = ReposysApplication.class.getResource("views/" + fxml);
         if (recurso == null) {
             raiz.setCenter(enConstruccion(titulo));
@@ -52,15 +61,12 @@ public class MainController {
         }
     }
 
-    private void marcarActivo(javafx.event.ActionEvent evento) {
+    private void marcarActivo(String modulo) {
         List<Node> botones = menu.getChildren();
         botones.forEach(b -> b.getStyleClass().remove("activo"));
-        if (evento != null && evento.getSource() instanceof Button b) {
-            b.getStyleClass().add("activo");
-        } else if (!botones.isEmpty()) {
-            botones.stream().filter(b -> b instanceof Button).findFirst()
-                    .ifPresent(b -> b.getStyleClass().add("activo"));
-        }
+        botones.stream().filter(Button.class::isInstance).map(Button.class::cast)
+                .filter(b -> b.getText().equals(modulo)).findFirst()
+                .ifPresent(b -> b.getStyleClass().add("activo"));
     }
 
     private Node enConstruccion(String titulo) {
