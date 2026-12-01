@@ -19,18 +19,44 @@ public class CatalogoWebService {
         this.supabase = supabase;
     }
 
+    /** Lo último que se publicó con éxito; evita reenviar el catálogo si nada cambió. */
+    private List<ProductoPublico> ultimoPublicado;
+
     /** @return cuántos productos quedaron publicados como activos */
     public synchronized int publicar() {
-        List<ProductoPublico> publicos = productoService.listarActivos().stream()
+        List<ProductoPublico> publicos = catalogoActual();
+        supabase.publicarCatalogo(publicos);
+        ultimoPublicado = publicos;
+        return publicos.size();
+    }
+
+    /**
+     * Publica sólo si el catálogo cambió desde la última publicación (lo usa el monitor).
+     *
+     * @return true si hubo que publicar
+     */
+    public synchronized boolean publicarSiCambio() {
+        List<ProductoPublico> publicos = catalogoActual();
+        if (publicos.equals(ultimoPublicado)) {
+            return false;
+        }
+        supabase.publicarCatalogo(publicos);
+        ultimoPublicado = publicos;
+        return true;
+    }
+
+    private List<ProductoPublico> catalogoActual() {
+        return productoService.listarActivos().stream()
                 .map(CatalogoWebService::aPublico)
                 .toList();
-        supabase.publicarCatalogo(publicos);
-        return publicos.size();
     }
 
     static ProductoPublico aPublico(Producto p) {
         String descripcion = p.getDescripcion() == null || p.getDescripcion().isBlank()
                 ? null : p.getDescripcion().trim();
-        return new ProductoPublico(p.getId(), p.getNombre().trim(), descripcion, p.getPrecioVenta());
+        // Siempre 2 decimales: 560 y 560.00 son el mismo precio al comparar catálogos
+        return new ProductoPublico(p.getId(), p.getNombre().trim(), descripcion,
+                p.getPrecioVenta() == null ? null
+                        : p.getPrecioVenta().setScale(2, java.math.RoundingMode.HALF_UP));
     }
 }

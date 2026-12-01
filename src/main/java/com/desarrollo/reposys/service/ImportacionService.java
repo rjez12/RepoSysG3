@@ -124,6 +124,27 @@ public class ImportacionService {
                 .ifPresent(p -> supabase.actualizarEstado(pedidoLocalId, estadoWeb(p.getEstado())));
     }
 
+    /**
+     * Corrige en la web los pedidos cuyo estado no coincide con el local (por ejemplo, si se
+     * confirmó sin internet). La base local manda: es la que registra el trabajo real.
+     *
+     * @return cuántos pedidos se corrigieron
+     */
+    public synchronized int conciliarEstados() {
+        java.util.Map<Long, String> enLaWeb = supabase.estadosWebAbiertos();
+        java.util.Map<Long, EstadoPedido> locales = JPAUtil.consulta(em ->
+                pedidoDAO.estadosPorIds(em, enLaWeb.keySet()));
+        int corregidos = 0;
+        for (var local : locales.entrySet()) {
+            String esperado = estadoWeb(local.getValue());
+            if (!esperado.equals(enLaWeb.get(local.getKey()))) {
+                supabase.actualizarEstado(local.getKey(), esperado);
+                corregidos++;
+            }
+        }
+        return corregidos;
+    }
+
     // ------------------------------------------------------------------ Reglas de conversión
 
     /** El cliente se reconoce por su teléfono; si es nuevo se registra con los datos del formulario. */
