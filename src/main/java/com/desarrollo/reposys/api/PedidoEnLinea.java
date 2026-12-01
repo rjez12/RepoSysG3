@@ -13,6 +13,7 @@ public record PedidoEnLinea(
         @JsonProperty("nombre_cliente") String nombreCliente,
         String telefono,
         String correo,
+        String direccion,
         String producto,
         int cantidad,
         String personalizacion,

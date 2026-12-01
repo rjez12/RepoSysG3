@@ -25,8 +25,8 @@ class ImportacionServiceTest {
         return p;
     }
 
-    private static PedidoEnLinea web(String producto, String correo, String notas) {
-        return new PedidoEnLinea(5, "AB12CD34", "Ana López", "8888-1234", correo, producto, 2,
+    private static PedidoEnLinea web(String producto, String correo, String direccion, String notas) {
+        return new PedidoEnLinea(5, "AB12CD34", "Ana López", "8888-1234", correo, direccion, producto, 2,
                 "Feliz cumpleaños", OffsetDateTime.parse("2026-12-05T16:30:00Z"), notas, "RECIBIDO",
                 null, OffsetDateTime.parse("2026-12-01T10:00:00Z"));
     }
@@ -44,7 +44,7 @@ class ImportacionServiceTest {
     @Test
     void construyeElPedidoConElCodigoWebYLaHoraLocal() {
         Cliente ana = new Cliente("Ana López", "8888-1234");
-        Pedido p = ImportacionService.construirPedido(web("Pastel", "ana@correo.com", " Sin nueces "),
+        Pedido p = ImportacionService.construirPedido(web("Pastel", "ana@correo.com", " Barrio San José ", " Sin nueces "),
                 ana, producto("Pastel", "800"));
 
         assertEquals("AB12CD34", p.getCodigoWeb());
@@ -55,12 +55,12 @@ class ImportacionServiceTest {
         assertEquals(2, p.getDetalles().get(0).getCantidad());
         assertEquals("Feliz cumpleaños", p.getDetalles().get(0).getPersonalizacion());
         assertEquals(0, new BigDecimal("1600").compareTo(p.getTotal()));
-        assertEquals("Pedido web AB12CD34 · ana@correo.com\nSin nueces", p.getNotas());
+        assertEquals("Pedido web AB12CD34 · ana@correo.com\nDirección indicada: Barrio San José\nSin nueces", p.getNotas());
     }
 
     @Test
     void notasSinCorreoNiComentarios() {
-        Pedido p = ImportacionService.construirPedido(web("Pastel", null, "  "),
+        Pedido p = ImportacionService.construirPedido(web("Pastel", null, null, "  "),
                 new Cliente("Ana", "8888-1234"), producto("Pastel", "800"));
         assertEquals("Pedido web AB12CD34", p.getNotas());
     }
