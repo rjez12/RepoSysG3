@@ -2,7 +2,10 @@ package com.desarrollo.reposys.controller;
 
 import com.desarrollo.reposys.ReposysApplication;
 import com.desarrollo.reposys.util.Alertas;
+import com.desarrollo.reposys.service.ImportacionService;
 import com.desarrollo.reposys.util.Animaciones;
+import com.desarrollo.reposys.util.Tareas;
+import javafx.scene.Cursor;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -91,6 +94,47 @@ public class MainController {
         if (abrir(MODULOS.get(1)) instanceof PedidosController pedidos) {
             Platform.runLater(pedidos::nuevoPedido);
         }
+    }
+
+    /** Archivo → Importar pedidos web (Ctrl+I): trae de Supabase los pedidos RECIBIDOS. */
+    @FXML
+    private void importarPedidosWeb() {
+        raiz.setCursor(Cursor.WAIT);
+        Tareas.enSegundoPlano("importar-web",
+                () -> ServiciosNube.importacion().importarRecibidos(),
+                resultado -> {
+                    raiz.setCursor(Cursor.DEFAULT);
+                    Alertas.info(resumen(resultado));
+                    if (!resultado.importados().isEmpty()) {
+                        irPedidos();
+                    }
+                },
+                error -> {
+                    raiz.setCursor(Cursor.DEFAULT);
+                    Alertas.error(error);
+                });
+    }
+
+    static String resumen(ImportacionService.Resultado r) {
+        if (r.sinNovedades()) {
+            return "No hay pedidos web nuevos.";
+        }
+        StringBuilder texto = new StringBuilder();
+        if (!r.importados().isEmpty()) {
+            texto.append("Importados: ").append(r.importados().size()).append('\n');
+            r.importados().forEach(p -> texto.append("  • ").append(p.codigo()).append(" → pedido #")
+                    .append(p.pedidoLocalId()).append(" (").append(p.cliente()).append(")\n"));
+        }
+        if (!r.rechazados().isEmpty()) {
+            texto.append("Rechazados: ").append(r.rechazados().size()).append('\n');
+            r.rechazados().forEach(p -> texto.append("  • ").append(p.codigo()).append(": ")
+                    .append(p.motivo()).append('\n'));
+        }
+        if (!r.errores().isEmpty()) {
+            texto.append("Se reintentarán más tarde: ").append(r.errores().size()).append('\n');
+            r.errores().forEach(e -> texto.append("  • ").append(e).append('\n'));
+        }
+        return texto.toString().trim();
     }
 
     @FXML
