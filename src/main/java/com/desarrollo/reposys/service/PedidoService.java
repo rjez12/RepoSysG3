@@ -8,8 +8,12 @@ import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -41,11 +45,75 @@ public class PedidoService {
         });
     }
 
+    /**
+     * Actualiza cliente, entrega, notas y productos de un pedido PENDIENTE.
+     * Un pedido confirmado ya descontó insumos y reservó horno, por eso no se edita.
+     */
+    public Pedido actualizar(Pedido datos) {
+        if (datos.getId() == null) {
+            throw new ReglaNegocioException("El pedido aún no ha sido registrado.");
+        }
+        validarNuevo(datos);
+        return JPAUtil.transaccion(em -> {
+            Pedido pedido = cargar(em, datos.getId());
+            if (pedido.getEstado() != EstadoPedido.PENDIENTE) {
+                throw new ReglaNegocioException("Sólo se pueden editar pedidos pendientes.");
+            }
+            BigDecimal nuevoTotal = datos.getTotal();
+            if (nuevoTotal.compareTo(pedido.getTotalPagado()) < 0) {
+                throw new ReglaNegocioException("El nuevo total (C$ " + nuevoTotal
+                        + ") es menor que lo ya pagado (C$ " + pedido.getTotalPagado() + ").");
+            }
+            pedido.setCliente(em.find(Cliente.class, datos.getCliente().getId()));
+            pedido.setFechaEntrega(datos.getFechaEntrega());
+            pedido.setNotas(datos.getNotas());
+            pedido.getDetalles().clear();
+            for (DetallePedido d : datos.getDetalles()) {
+                Producto producto = em.find(Producto.class, d.getProducto().getId());
+                pedido.getDetalles().add(new DetallePedido(pedido, producto, d.getCantidad(),
+                        d.getPrecioUnitario(), d.getPersonalizacion()));
+            }
+            return pedido;
+        });
+    }
+
     public List<ResumenPedido> listar(Collection<EstadoPedido> estados) {
-        return JPAUtil.consulta(em -> pedidoDAO.listarPorEstados(em, estados).stream()
-                .map(p -> new ResumenPedido(p.getId(), p.getCliente().getNombre(), p.getFechaEntrega(),
-                        p.getEstado(), p.getTotal(), p.getTotalPagado(), p.getSaldo()))
-                .toList());
+        return JPAUtil.consulta(em -> {
+            List<Pedido> pedidos = pedidoDAO.listarPorEstados(em, estados);
+            Map<Long, String> descripciones = describirProductos(em, pedidos);
+            return pedidos.stream()
+                    .map(p -> new ResumenPedido(p.getId(), p.getCliente().getNombre(),
+                            descripciones.getOrDefault(p.getId(), "Sin productos"), p.getFechaEntrega(),
+                            p.getEstado(), p.getTotal(), p.getTotalPagado(), p.getSaldo()))
+                    .toList();
+        });
+    }
+
+    /** "Pastel de chocolate", "2 × Cupcakes" o "Pastel de chocolate y 2 más", en una sola consulta. */
+    private Map<Long, String> describirProductos(EntityManager em, List<Pedido> pedidos) {
+        if (pedidos.isEmpty()) {
+            return Map.of();
+        }
+        List<Object[]> filas = em.createQuery("""
+                        SELECT d.pedido.id, d.producto.nombre, d.cantidad FROM DetallePedido d
+                        WHERE d.pedido.id IN :ids ORDER BY d.id""", Object[].class)
+                .setParameter("ids", pedidos.stream().map(Pedido::getId).toList())
+                .getResultList();
+        Map<Long, List<Object[]>> porPedido = new LinkedHashMap<>();
+        for (Object[] f : filas) {
+            porPedido.computeIfAbsent((Long) f[0], k -> new ArrayList<>()).add(f);
+        }
+        Map<Long, String> resultado = new HashMap<>();
+        porPedido.forEach((id, lineas) -> {
+            Object[] primera = lineas.get(0);
+            int cantidad = ((Number) primera[2]).intValue();
+            String texto = (cantidad > 1 ? cantidad + " × " : "") + primera[1];
+            if (lineas.size() > 1) {
+                texto += " y " + (lineas.size() - 1) + " más";
+            }
+            resultado.put(id, texto);
+        });
+        return resultado;
     }
 
     public List<ResumenPedido> listarPendientes() {
