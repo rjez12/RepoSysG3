@@ -322,6 +322,23 @@
     -fx-padding: 16;
 }
 
+.formulario-scroll,
+.formulario-scroll > .viewport,
+.division-formulario {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.division-formulario > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-padding: 0 7;
+}
+
+.campo-formulario {
+    -fx-font-weight: bold;
+    -fx-text-fill: -texto;
+}
+
 .text-field, .text-area, .combo-box, .date-picker, .spinner {
     -fx-background-radius: 8;
 }

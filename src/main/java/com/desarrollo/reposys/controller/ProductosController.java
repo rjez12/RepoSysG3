@@ -24,6 +24,8 @@ public class ProductosController {
     @FXML private TextArea descripcion;
     @FXML private ComboBox<Ingrediente> ingredientes;
     @FXML private Label resumen;
+    @FXML private Label tituloEditor;
+    @FXML private ScrollPane scrollEditor;
     @FXML private Button guardar, desactivar;
     @FXML private ImageView imagen;
     @FXML private Button adjuntarImagen;
@@ -47,17 +49,25 @@ public class ProductosController {
             }
         });
         txtPrecio.textProperty().addListener((obs, anterior, nuevo) -> actualizarResumen());
-        nuevo();
+        limpiarSeleccion();
         refrescar();
     }
 
     @FXML private void nuevo() {
+        limpiarSeleccion();
+        txtNombre.requestFocus();
+    }
+
+    private void limpiarSeleccion() {
+        boolean habiaSeleccion = productos.getSelectionModel().getSelectedItem() != null;
         productos.getSelectionModel().clearSelection();
-        mostrar(null);
+        if (!habiaSeleccion) mostrar(null);
     }
 
     private void mostrar(Producto seleccionado) {
         Producto p = seleccionado == null ? new Producto() : seleccionado;
+        tituloEditor.setText(seleccionado == null ? "Nuevo producto" : "Editar producto");
+        scrollEditor.setVvalue(0);
         receta.getItems().setAll(p.getReceta());
         ingredientes.setValue(null);
         txtCantidad.clear();
@@ -138,7 +148,7 @@ public class ProductosController {
         ejecutar(() -> new Datos(servicio.listarActivos(), new InventarioService().listarActivos()), datos -> {
             productos.getItems().setAll(datos.productos());
             ingredientes.getItems().setAll(datos.ingredientes());
-            nuevo();
+            limpiarSeleccion();
             if (productoId != null) {
                 datos.productos().stream().filter(p -> productoId.equals(p.getId())).findFirst()
                         .ifPresent(p -> productos.getSelectionModel().select(p));
