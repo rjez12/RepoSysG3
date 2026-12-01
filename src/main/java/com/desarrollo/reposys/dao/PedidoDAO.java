@@ -42,6 +42,14 @@ public class PedidoDAO extends GenericDAO<Pedido, Long> {
         return pedido;
     }
 
+    /** Pedido local que proviene de ese pedido web, si ya fue importado. */
+    public Optional<Pedido> buscarPorCodigoWeb(EntityManager em, String codigoWeb) {
+        return em.createQuery("SELECT p FROM Pedido p WHERE p.codigoWeb = :c", Pedido.class)
+                .setParameter("c", codigoWeb)
+                .getResultStream()
+                .findFirst();
+    }
+
     public List<Pedido> listarPorEstados(EntityManager em, Collection<EstadoPedido> estados) {
         return em.createQuery("""
                         SELECT p FROM Pedido p

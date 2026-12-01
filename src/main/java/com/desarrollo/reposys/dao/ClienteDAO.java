@@ -20,6 +20,19 @@ public class ClienteDAO extends GenericDAO<Cliente, Long> {
                 .getResultList();
     }
 
+    /** Teléfono exacto, ignorando espacios y guiones (8888-1234 = 8888 1234 = 88881234). */
+    public java.util.Optional<Cliente> buscarPorTelefono(EntityManager em, String telefono) {
+        String digitos = telefono == null ? "" : telefono.replaceAll("[^0-9+]", "");
+        return em.createQuery("""
+                        SELECT c FROM Cliente c
+                        WHERE FUNCTION('regexp_replace', c.telefono, '[^0-9+]', '', 'g') = :t
+                        ORDER BY c.id""", Cliente.class)
+                .setParameter("t", digitos)
+                .setMaxResults(1)
+                .getResultStream()
+                .findFirst();
+    }
+
     public List<Cliente> listarOrdenados(EntityManager em) {
         return em.createQuery("SELECT c FROM Cliente c ORDER BY c.nombre", Cliente.class).getResultList();
     }

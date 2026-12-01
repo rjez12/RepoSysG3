@@ -60,6 +60,12 @@
             <artifactId>jackson-databind</artifactId>
             <version>${jackson.version}</version>
         </dependency>
+        <!-- Fechas con zona horaria (timestamptz) en las respuestas de Supabase -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
 
         <!-- Pruebas -->
         <dependency>
@@ -85,6 +91,20 @@
                 <configuration>
                     <release>${maven.compiler.release}</release>
                 </configuration>
+                <executions>
+                    <execution>
+                        <!-- Sólo las pruebas usan el servidor HTTP del JDK para imitar a Supabase -->
+                        <id>default-testCompile</id>
+                        <configuration>
+                            <compilerArgs>
+                                <arg>--add-modules</arg>
+                                <arg>jdk.httpserver</arg>
+                                <arg>--add-reads</arg>
+                                <arg>com.desarrollo.reposys=jdk.httpserver</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
