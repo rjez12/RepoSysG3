@@ -1,5 +1,7 @@
 package com.desarrollo.reposys.service;
 
+import com.desarrollo.reposys.api.FeriadosApiClient;
+
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -8,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * Algoritmo de búsqueda de horario, SIN base de datos (se puede probar con JUnit).
@@ -35,19 +38,31 @@ public class PlanificadorHorario {
     private final int pasoMinutos;
     private final int margenEntregaMinutos;
     private final int diasBusqueda;
+    private final Predicate<LocalDate> esFeriado;
 
     public PlanificadorHorario(LocalTime apertura, LocalTime cierre, int pasoMinutos,
                                int margenEntregaMinutos, int diasBusqueda) {
+        this(apertura, cierre, pasoMinutos, margenEntregaMinutos, diasBusqueda, fecha -> false);
+    }
+
+    PlanificadorHorario(LocalTime apertura, LocalTime cierre, int pasoMinutos,
+                        int margenEntregaMinutos, int diasBusqueda, Predicate<LocalDate> esFeriado) {
         this.apertura = apertura;
         this.cierre = cierre;
         this.pasoMinutos = pasoMinutos;
         this.margenEntregaMinutos = margenEntregaMinutos;
         this.diasBusqueda = diasBusqueda;
+        this.esFeriado = esFeriado;
     }
 
     /** Configuración por defecto del negocio: 7:00 a 18:00, saltos de 15 min, 30 min de margen. */
     public static PlanificadorHorario porDefecto() {
-        return new PlanificadorHorario(LocalTime.of(7, 0), LocalTime.of(18, 0), 15, 30, 7);
+        return new PlanificadorHorario(LocalTime.of(7, 0), LocalTime.of(18, 0), 15, 30, 7,
+                new FeriadosApiClient()::esFeriado);
+    }
+
+    public boolean esFeriado(LocalDate fecha) {
+        return esFeriado.test(fecha);
     }
 
     public int minutosJornada() {
@@ -62,7 +77,7 @@ public class PlanificadorHorario {
                                          int minutosPreparacion, int minutosHorno,
                                          Map<Long, List<Intervalo>> ocupacionPorHorno) {
         int total = minutosPreparacion + minutosHorno;
-        if (total <= 0 || total > minutosJornada()) {
+        if (total <= 0 || total > minutosJornada() || esFeriado(entrega.toLocalDate())) {
             return Optional.empty();
         }
         if (minutosHorno > 0 && ocupacionPorHorno.isEmpty()) {
@@ -74,6 +89,10 @@ public class PlanificadorHorario {
 
         while (!fin.minusMinutes(total).isBefore(limiteInferior)) {
             LocalDate dia = fin.toLocalDate();
+            if (esFeriado(dia)) {
+                fin = dia.minusDays(1).atTime(cierre);
+                continue;
+            }
             LocalDateTime cierreDia = dia.atTime(cierre);
             if (fin.isAfter(cierreDia)) {
                 fin = cierreDia;
@@ -106,6 +125,10 @@ public class PlanificadorHorario {
         LocalDateTime t = redondearAbajo(entregaDeseada).plusMinutes(30);
         LocalDateTime limite = entregaDeseada.plusDays(14);
         while (resultado.size() < cantidad && t.isBefore(limite)) {
+            if (esFeriado(t.toLocalDate())) {
+                t = t.toLocalDate().plusDays(1).atTime(apertura);
+                continue;
+            }
             LocalTime hora = t.toLocalTime();
             boolean enHorario = !hora.isBefore(apertura) && !hora.isAfter(cierre);
             if (enHorario && buscarBloque(t, ahora, minutosPreparacion, minutosHorno, ocupacionPorHorno).isPresent()) {

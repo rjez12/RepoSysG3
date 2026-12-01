@@ -60,7 +60,9 @@ public class PlanificacionService {
             List<LocalDateTime> alternativas = planificador.alternativas(
                     pedido.getFechaEntrega(), ahora, minutosPreparacion, minutosHorno, ocupacion, 3);
             return new ResultadoPlanificacion(List.of(), alternativas,
-                    "Los hornos están ocupados o no hay tiempo suficiente antes de la entrega.");
+                    planificador.esFeriado(pedido.getFechaEntrega().toLocalDate())
+                            ? "La fecha de entrega es un feriado nacional."
+                            : "Los hornos están ocupados o no hay tiempo suficiente antes de la entrega.");
         }
 
         PlanificadorHorario.Bloque b = bloque.get();
