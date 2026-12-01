@@ -36,6 +36,7 @@ public class SupabaseApiClient {
 
     private static final Duration TIEMPO_MAXIMO = Duration.ofSeconds(15);
     private static final String TABLA = "/rest/v1/pedidos_en_linea";
+    private static final String CATALOGO = "/rest/v1/catalogo_publico";
 
     private final String urlBase;
     private final String claveAnon;
@@ -114,6 +115,44 @@ public class SupabaseApiClient {
         enviar(req, 204);
     }
 
+    // ------------------------------------------------------------------ Catálogo
+
+    /**
+     * Deja el catálogo web igual a la lista recibida: inserta o actualiza cada producto
+     * (upsert por producto_id) y desactiva los que ya no están. No borra nada.
+     */
+    public void publicarCatalogo(List<ProductoPublico> productos) {
+        if (!productos.isEmpty()) {
+            String cuerpo;
+            try {
+                // Se envía activo=true explícito para reactivar un producto que vuelve a venderse
+                cuerpo = json.writeValueAsString(productos.stream().map(p -> {
+                    ObjectNode fila = json.valueToTree(p);
+                    fila.put("activo", true);
+                    return fila;
+                }).toList());
+            } catch (IOException e) {
+                throw new SupabaseException("No se pudo preparar el catálogo para enviarlo.", e);
+            }
+            HttpRequest upsert = autenticada(CATALOGO + "?on_conflict=producto_id")
+                    .header("Content-Type", "application/json")
+                    .header("Prefer", "resolution=merge-duplicates,return=minimal")
+                    .POST(HttpRequest.BodyPublishers.ofString(cuerpo))
+                    .build();
+            enviar(upsert, 201);
+        }
+        String filtro = productos.isEmpty()
+                ? "?activo=eq.true"
+                : "?activo=eq.true&producto_id=not.in.(" + productos.stream()
+                        .map(p -> String.valueOf(p.productoId())).reduce((a, b) -> a + "," + b).orElse("") + ")";
+        HttpRequest desactivar = autenticada(CATALOGO + filtro)
+                .header("Content-Type", "application/json")
+                .header("Prefer", "return=minimal")
+                .method("PATCH", HttpRequest.BodyPublishers.ofString("{\"activo\":false}"))
+                .build();
+        enviar(desactivar, 204);
+    }
+
     private boolean actualizarSiEstado(long id, String estadoEsperado, ObjectNode cuerpo) {
         HttpRequest req = autenticada(TABLA + "?id=eq." + id + "&estado=eq." + codificar(estadoEsperado))
                 .header("Content-Type", "application/json")
@@ -188,7 +227,8 @@ public class SupabaseApiClient {
 
     private void validar(HttpResponse<String> resp, int esperado) {
         int codigo = resp.statusCode();
-        if (codigo == esperado || (esperado == 204 && codigo == 200)) {
+        // 200, 201 y 204 son éxito según lo que Supabase decida devolver
+        if (codigo == esperado || (esperado >= 200 && esperado < 300 && codigo >= 200 && codigo < 300)) {
             return;
         }
         String detalle = resp.body() == null ? "" : resp.body();
