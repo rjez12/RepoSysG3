@@ -1,15 +1,19 @@
 package com.desarrollo.reposys.controller;
 
+import com.desarrollo.reposys.api.TipoCambio;
+import com.desarrollo.reposys.api.TipoCambioApiClient;
 import com.desarrollo.reposys.model.Ingrediente;
 import com.desarrollo.reposys.model.UnidadMedida;
 import com.desarrollo.reposys.service.InventarioService;
 import com.desarrollo.reposys.util.Alertas;
 import com.desarrollo.reposys.util.Formato;
+import com.desarrollo.reposys.util.Tareas;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * CRUD de ingredientes. Sirve de PLANTILLA para los demás módulos:
@@ -24,6 +28,9 @@ public class IngredientesController {
     @FXML private TableColumn<Ingrediente, String> colStock;
     @FXML private TableColumn<Ingrediente, String> colMinimo;
     @FXML private TableColumn<Ingrediente, String> colCosto;
+    @FXML private TableColumn<Ingrediente, String> colCostoUsd;
+    @FXML private TextField txtCostoCompraUsd;
+    @FXML private Label lblTasa;
 
     @FXML private TextField txtNombre;
     @FXML private ComboBox<UnidadMedida> cmbUnidad;
@@ -33,6 +40,7 @@ public class IngredientesController {
     @FXML private TextField txtEntrada;
 
     private final InventarioService servicio = new InventarioService();
+    private TipoCambio tasa;
     private Ingrediente seleccionado;
 
     @FXML
@@ -42,6 +50,14 @@ public class IngredientesController {
         colStock.setCellValueFactory(c -> new SimpleStringProperty(Formato.cantidad(c.getValue().getStockActual())));
         colMinimo.setCellValueFactory(c -> new SimpleStringProperty(Formato.cantidad(c.getValue().getStockMinimo())));
         colCosto.setCellValueFactory(c -> new SimpleStringProperty(Formato.cordobas(c.getValue().getCostoUnitario())));
+        colCostoUsd.setCellValueFactory(c -> new SimpleStringProperty(tasa == null ? "—"
+                : Formato.dolares(c.getValue().getCostoUnitario().divide(tasa.cordobasPorDolar(), 2, RoundingMode.HALF_UP))));
+        Tareas.enSegundoPlano("cambio-ingredientes", new TipoCambioApiClient()::obtener, cambio -> {
+            tasa = cambio;
+            lblTasa.setText("1 US$ = " + Formato.cordobas(cambio.cordobasPorDolar())
+                    + (cambio.enLinea() ? "" : " · tasa de respaldo"));
+            tabla.refresh();
+        }, error -> lblTasa.setText("Tipo de cambio no disponible"));
 
         // Resalta en rojo los que están por debajo del mínimo
         tabla.setRowFactory(t -> new TableRow<>() {
@@ -81,15 +97,41 @@ public class IngredientesController {
 
     @FXML
     private void registrarEntrada() {
+        if (txtEntrada.isDisabled()) return;
         if (seleccionado == null) {
             Alertas.advertencia("Seleccione un ingrediente de la tabla.");
             return;
         }
         try {
             BigDecimal cantidad = Formato.leerDecimal(txtEntrada.getText(), "Cantidad comprada");
-            servicio.registrarEntrada(seleccionado.getId(), cantidad, null);
-            txtEntrada.clear();
-            refrescar();
+            BigDecimal costo = null;
+            if (!txtCostoCompraUsd.getText().isBlank()) {
+                if (tasa == null) {
+                    Alertas.advertencia("El tipo de cambio todavía no está disponible.");
+                    return;
+                }
+                BigDecimal usd = Formato.leerDecimal(txtCostoCompraUsd.getText(), "Costo por unidad en US$");
+                if (usd.signum() < 0) {
+                    Alertas.advertencia("El costo de compra no puede ser negativo.");
+                    return;
+                }
+                costo = usd.multiply(tasa.cordobasPorDolar()).setScale(4, RoundingMode.HALF_UP);
+            }
+            Long id = seleccionado.getId();
+            BigDecimal costoCordobas = costo;
+            txtEntrada.setDisable(true);
+            Tareas.enSegundoPlano("entrada-inventario", () -> {
+                servicio.registrarEntrada(id, cantidad, costoCordobas);
+                return null;
+            }, ignorado -> {
+                txtEntrada.setDisable(false);
+                txtEntrada.clear();
+                txtCostoCompraUsd.clear();
+                refrescar();
+            }, error -> {
+                txtEntrada.setDisable(false);
+                Alertas.error(error);
+            });
         } catch (Exception e) {
             Alertas.error(e);
         }
@@ -136,10 +178,7 @@ public class IngredientesController {
     }
 
     private void refrescar() {
-        try {
-            tabla.getItems().setAll(servicio.listarActivos());
-        } catch (Exception e) {
-            tabla.setPlaceholder(new Label("Sin conexión a la base de datos"));
-        }
+        Tareas.enSegundoPlano("ingredientes", servicio::listarActivos, tabla.getItems()::setAll,
+                error -> tabla.setPlaceholder(new Label("Sin conexión a la base de datos")));
     }
 }

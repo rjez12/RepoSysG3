@@ -31,6 +31,9 @@ public class Producto {
     @Column(columnDefinition = "TEXT")
     private String descripcion;
 
+    @Column(name = "imagen_ruta", length = 200)
+    private String imagenRuta;
+
     @Column(name = "precio_venta", nullable = false, precision = 12, scale = 2)
     private BigDecimal precioVenta = BigDecimal.ZERO;
 
@@ -74,6 +77,8 @@ public class Producto {
     public void setNombre(String nombre) { this.nombre = nombre; }
     public String getDescripcion() { return descripcion; }
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+    public String getImagenRuta() { return imagenRuta; }
+    public void setImagenRuta(String imagenRuta) { this.imagenRuta = imagenRuta; }
     public BigDecimal getPrecioVenta() { return precioVenta; }
     public void setPrecioVenta(BigDecimal precioVenta) { this.precioVenta = precioVenta; }
     public int getMinutosPreparacion() { return minutosPreparacion; }

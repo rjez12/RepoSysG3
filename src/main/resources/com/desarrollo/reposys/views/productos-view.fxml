@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<VBox spacing="12" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.desarrollo.reposys.controller.ProductosController">
+    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+    <Label text="Productos y recetas" styleClass="titulo"/>
+    <HBox spacing="8" styleClass="barra-acciones">
+        <Button text="Nuevo producto" onAction="#nuevo"/>
+        <Button fx:id="guardar" text="Guardar" onAction="#guardar" styleClass="boton-primario"/>
+        <Button fx:id="desactivar" text="Desactivar" onAction="#desactivar"/>
+    </HBox>
+    <TableView fx:id="productos" prefHeight="210" VBox.vgrow="ALWAYS">
+        <contextMenu><ContextMenu><items><MenuItem text="Desactivar producto" onAction="#desactivar"/></items></ContextMenu></contextMenu>
+        <columns>
+            <TableColumn fx:id="nombre" text="Producto" prefWidth="230"/>
+            <TableColumn fx:id="precio" text="Precio de venta" prefWidth="145"/>
+            <TableColumn fx:id="costo" text="Costo unitario" prefWidth="145"/>
+            <TableColumn fx:id="margen" text="Margen" prefWidth="95"/>
+        </columns>
+    </TableView>
+    <ScrollPane fitToWidth="true" prefViewportHeight="295" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" styleClass="ficha">
+            <GridPane hgap="8" vgap="8">
+                <Label text="Nombre" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtNombre" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <Label text="Precio C$" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <TextField fx:id="txtPrecio" prefColumnCount="8" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Preparación (min)" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                <TextField fx:id="txtPreparacion" prefColumnCount="5" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                <Label text="Horno (min)" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+                <TextField fx:id="txtHorno" prefColumnCount="5" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+                <Label text="Unidades por horneada" GridPane.rowIndex="0" GridPane.columnIndex="4"/>
+                <TextField fx:id="txtCapacidad" prefColumnCount="5" GridPane.rowIndex="1" GridPane.columnIndex="4"/>
+            </GridPane>
+            <Label text="Descripción"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <TextArea fx:id="descripcion" prefRowCount="2" wrapText="true" HBox.hgrow="ALWAYS"/>
+                <ImageView fx:id="imagen" fitWidth="125" fitHeight="96" preserveRatio="true"/>
+                <Button fx:id="adjuntarImagen" text="Adjuntar imagen" onAction="#adjuntarImagen"/>
+            </HBox>
+            <Label text="Receta por unidad" styleClass="subtitulo"/>
+            <HBox spacing="8">
+                <ComboBox fx:id="ingredientes" promptText="Ingrediente" prefWidth="200"/>
+                <TextField fx:id="txtCantidad" promptText="Cantidad" prefColumnCount="8"/>
+                <Button text="Agregar o actualizar" onAction="#agregarIngrediente"/>
+                <Button text="Quitar" onAction="#quitarIngrediente"/>
+            </HBox>
+            <TableView fx:id="receta" prefHeight="120">
+                <contextMenu><ContextMenu><items><MenuItem text="Quitar ingrediente" onAction="#quitarIngrediente"/></items></ContextMenu></contextMenu>
+                <columns><TableColumn fx:id="insumo" text="Ingrediente" prefWidth="250"/>
+                    <TableColumn fx:id="cantidad" text="Cantidad" prefWidth="140"/></columns>
+            </TableView>
+            <Label fx:id="resumen" styleClass="nota"/>
+        </VBox>
+    </ScrollPane>
+</VBox>

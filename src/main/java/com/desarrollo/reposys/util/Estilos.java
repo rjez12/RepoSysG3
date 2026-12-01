@@ -1,6 +1,7 @@
 package com.desarrollo.reposys.util;
 
 import com.desarrollo.reposys.model.EstadoPedido;
+import com.desarrollo.reposys.model.EstadoTarea;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
@@ -22,6 +23,25 @@ public final class Estilos {
         Label pildora = new Label(Formato.estado(estado));
         pildora.getStyleClass().addAll("estado", claseEstado(estado));
         return pildora;
+    }
+
+    public static Label pildoraTarea(EstadoTarea estado) {
+        Label pildora = new Label(estadoTarea(estado));
+        EstadoPedido estilo = switch (estado) {
+            case PENDIENTE -> EstadoPedido.PENDIENTE;
+            case EN_PROCESO -> EstadoPedido.EN_PRODUCCION;
+            case COMPLETADA -> EstadoPedido.LISTO;
+        };
+        pildora.getStyleClass().addAll("estado", claseEstado(estilo));
+        return pildora;
+    }
+
+    public static String estadoTarea(EstadoTarea estado) {
+        return switch (estado) {
+            case PENDIENTE -> "Pendiente";
+            case EN_PROCESO -> "En proceso";
+            case COMPLETADA -> "Completada";
+        };
     }
 
     /** Celda de tabla que muestra el estado como píldora de color. */
