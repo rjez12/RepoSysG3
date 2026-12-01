@@ -1,0 +1,164 @@
+/* Misma identidad que la app de escritorio: cacao, crema y terracota */
+:root {
+    --cacao: #472B27;
+    --cacao-profundo: #3B2320;
+    --crema: #F8F4EE;
+    --arena: #EFE6DC;
+    --borde: #E4D8CC;
+    --terracota: #C77D63;
+    --terracota-oscuro: #964C38;
+    --texto: #3A2724;
+    --texto-suave: #7A6A5F;
+    --error: #A63A32;
+    --exito: #3F6630;
+    --radio: 12px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--crema);
+    color: var(--texto);
+    font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+.contenedor { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+    background: linear-gradient(120deg, var(--cacao-profundo) 0%, var(--cacao) 55%, #7A4A3C 100%);
+    color: #FBF1E6;
+    padding: 40px 0 72px;
+}
+.marca { margin: 0; color: #F6D7B0; font-weight: 600; letter-spacing: .02em; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; }
+h1 { font-size: clamp(2rem, 6vw, 2.75rem); margin: 6px 0 8px; }
+.bajada { margin: 0; color: #F3E6DA; max-width: 52ch; }
+
+.principal { margin-top: -48px; padding-bottom: 32px; display: grid; gap: 20px; }
+
+/* ---------- Tarjetas y formulario ---------- */
+.tarjeta {
+    background: #FFFDF9;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 6px 24px rgba(58, 39, 36, .08);
+}
+.tarjeta h2 { margin: 0 0 12px; font-size: 1.6rem; }
+
+fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+legend {
+    font-weight: 700;
+    color: var(--terracota-oscuro);
+    margin-bottom: 10px;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.fila { display: flex; gap: 12px; flex-wrap: wrap; }
+.fila > .campo { flex: 1 1 200px; }
+.fila > .campo-corto { flex: 0 1 140px; }
+
+.campo { margin-bottom: 14px; }
+label, .etiqueta { display: block; font-weight: 600; margin-bottom: 6px; }
+.opcional { font-weight: normal; color: var(--texto-suave); }
+
+input, select, textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--texto);
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-height: 44px; /* área táctil cómoda en el celular */
+}
+textarea { resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid rgba(199, 125, 99, .45);
+    outline-offset: 1px;
+    border-color: var(--terracota);
+}
+[aria-invalid="true"] { border-color: var(--error); background: #FFF6F5; }
+
+.ayuda { color: var(--texto-suave); font-size: .92rem; margin: 6px 0 0; }
+.error { color: var(--error); font-size: .9rem; margin: 6px 0 0; min-height: 0; }
+.error:empty { display: none; }
+
+.total {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 1.6rem;
+    line-height: 44px;
+}
+
+.boton {
+    font: inherit;
+    font-weight: 700;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 22px;
+    min-height: 48px;
+    background: var(--terracota-oscuro);
+    color: #fff;
+    cursor: pointer;
+}
+.boton:hover { background: #7F3E2D; }
+.boton:disabled { opacity: .5; cursor: not-allowed; }
+#enviar { width: 100%; font-size: 1.05rem; }
+.boton-secundario { background: #fff; color: var(--texto); border: 1px solid var(--borde); }
+.boton-secundario:hover { background: var(--arena); }
+
+.aviso { border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+.aviso-error { background: #F2D6D3; color: #8C2F28; }
+.aviso-ok { background: #DDEBD5; color: var(--exito); }
+
+/* ---------- Confirmación ---------- */
+.confirmacion { text-align: center; border-top: 4px solid var(--terracota); }
+.confirmacion .etiqueta { color: var(--exito); text-transform: uppercase; font-size: .8rem; letter-spacing: .08em; }
+.codigo {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    letter-spacing: .18em;
+    background: var(--arena);
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: inline-block;
+    margin: 4px 0 8px;
+    color: var(--cacao);
+}
+.resumen {
+    text-align: left;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    max-width: 420px;
+    margin: 16px auto;
+}
+.resumen dt { color: var(--texto-suave); }
+.resumen dd { margin: 0; font-weight: 600; }
+.acciones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Consulta ---------- */
+.consulta { align-items: flex-end; }
+.consulta .campo { margin-bottom: 0; }
+#codigo-consulta { text-transform: uppercase; letter-spacing: .12em; font-family: Consolas, monospace; }
+#resultado-consulta:not(:empty) { margin-top: 16px; }
+.estado {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-weight: 700;
+    font-size: .9rem;
+    background: var(--arena);
+}
+
+.pie { color: var(--texto-suave); font-size: .9rem; padding: 8px 0 32px; text-align: center; }
+
+@media (max-width: 480px) {
+    .tarjeta { padding: 18px; }
+    .cabecera { padding-top: 28px; }
+}

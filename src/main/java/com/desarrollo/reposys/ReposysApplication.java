@@ -44,6 +44,8 @@ public class ReposysApplication extends Application {
 
     @Override
     public void stop() {
+        // Primero el hilo de sincronización (termina su vuelta), después la base de datos
+        com.desarrollo.reposys.controller.MainController.cerrarServiciosNube();
         JPAUtil.cerrar();
     }
 }

@@ -4,6 +4,7 @@ config.properties
 .env
 .env.*
 !config.example.properties
+web/config.js
 
 ### Respaldos de la base de datos (pueden contener datos de clientes) ###
 respaldos/

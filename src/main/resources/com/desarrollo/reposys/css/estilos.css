@@ -73,6 +73,32 @@
     -fx-border-radius: 8 0 0 8;
 }
 
+/* Estado de la sincronización con la nube, al pie de la barra lateral */
+.estado-nube {
+    -fx-font-size: 12px;
+    -fx-padding: 8 10;
+    -fx-background-radius: 8;
+    -fx-background-color: rgba(246, 215, 176, 0.08);
+    -fx-text-fill: #D8BFA8;
+}
+.estado-nube.nube-activa { -fx-text-fill: #B9D8A8; }
+.estado-nube.nube-error { -fx-text-fill: #F2B2A8; }
+.estado-nube.nube-apagada { -fx-text-fill: #A8968A; }
+
+/* Aviso flotante de pedidos web */
+.toast {
+    -fx-background-color: #472B27;
+    -fx-background-radius: 12;
+    -fx-border-color: #C77D63;
+    -fx-border-width: 0 0 0 4;
+    -fx-border-radius: 12;
+    -fx-padding: 14 18;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 16, 0, 0, 4);
+    -fx-cursor: hand;
+}
+.toast-titulo { -fx-text-fill: #F6D7B0; -fx-font-weight: bold; -fx-font-size: 13px; }
+.toast-texto { -fx-text-fill: #FBF1E6; -fx-font-size: 13.5px; }
+
 /* Barra de menú superior: mismo cacao de la barra lateral, un tono más profundo */
 .barra-menu {
     -fx-background-color: #3B2320;

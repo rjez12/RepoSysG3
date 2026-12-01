@@ -151,6 +151,11 @@ public class PedidosController {
         abrirDialogo(seleccionado.id());
     }
 
+    /** Lo llama la ventana principal cuando el monitor trae pedidos web nuevos. */
+    void recargar() {
+        actualizar();
+    }
+
     @FXML
     private void actualizar() {
         cargar(seleccionado != null ? seleccionado.id() : null);
@@ -181,6 +186,7 @@ public class PedidosController {
                 ok -> {
                     ocupado(false);
                     cargar(id, true);
+                    ServiciosNube.sincronizarEstadoEnSegundoPlano(id);
                 },
                 error -> {
                     ocupado(false);
@@ -201,6 +207,7 @@ public class PedidosController {
                     ocupado(false);
                     if (VerificacionDialogoController.mostrar(raiz.getScene().getWindow(), v, pedidoService)) {
                         cargar(id, true);
+                        ServiciosNube.sincronizarEstadoEnSegundoPlano(id);
                     }
                 },
                 error -> {

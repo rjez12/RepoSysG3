@@ -94,6 +94,14 @@ Si alguien cambia la firma de un método `public` de un servicio, avisa al otro 
 Los datos de prueba (ingredientes y productos) los carga Jimmy primero, porque Jesser los necesita
 para registrar pedidos.
 
+**Catálogo web (Supabase):** el formulario web ofrece sólo los productos publicados en
+`catalogo_publico`. La app los publica al arrancar y con Archivo → Publicar catálogo web. En la
+pantalla **Productos y recetas**, después de guardar, desactivar o cambiar el precio de un producto,
+llamar a `ServiciosNube.publicarCatalogoEnSegundoPlano()` para que la web quede al día al instante.
+
+**Migraciones:** V1–V3 ya existen. La siguiente migración que cree cualquiera de los dos es `V4__...`;
+avisen al otro antes de subirla para no repetir número.
+
 ### Orden sugerido
 1. **Semana 1:** ambos configuran la BD y ejecutan el proyecto. Jimmy: Productos y recetas. Jesser: Clientes.
 2. **Semana 2:** Jesser: Pedidos + Nuevo pedido. Jimmy: Planificación + Recursos.
