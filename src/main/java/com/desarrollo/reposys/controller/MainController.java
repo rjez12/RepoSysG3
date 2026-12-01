@@ -58,6 +58,8 @@ public class MainController {
             }
         });
         abrir(MODULOS.get(0));
+        // Al arrancar, el formulario web queda con los productos activos de hoy
+        ServiciosNube.publicarCatalogoEnSegundoPlano();
     }
 
     /** Acceso para que otras vistas (p. ej. Inicio → «Ver pedido») naveguen sin acoplarse entre sí. */
@@ -108,6 +110,24 @@ public class MainController {
                     if (!resultado.importados().isEmpty()) {
                         irPedidos();
                     }
+                },
+                error -> {
+                    raiz.setCursor(Cursor.DEFAULT);
+                    Alertas.error(error);
+                });
+    }
+
+    /** Archivo → Publicar catálogo web: sube los productos activos a Supabase. */
+    @FXML
+    private void publicarCatalogo() {
+        raiz.setCursor(Cursor.WAIT);
+        Tareas.enSegundoPlano("publicar-catalogo", () -> ServiciosNube.catalogo().publicar(),
+                cantidad -> {
+                    raiz.setCursor(Cursor.DEFAULT);
+                    Alertas.info(cantidad == 0
+                            ? "No hay productos activos. El formulario web no mostrará productos."
+                            : "Catálogo web actualizado: " + cantidad
+                                    + (cantidad == 1 ? " producto publicado." : " productos publicados."));
                 },
                 error -> {
                     raiz.setCursor(Cursor.DEFAULT);

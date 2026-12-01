@@ -66,6 +66,11 @@ class SupabaseApiClientTest {
                 default -> responder(ex, 405, "{}");
             }
         });
+        servidor.createContext("/rest/v1/catalogo_publico", ex -> {
+            peticiones.add(ex.getRequestMethod() + " " + ex.getRequestURI().getRawQuery() + " " + leer(ex)
+                    + " | " + ex.getRequestHeaders().getFirst("Prefer"));
+            responder(ex, "POST".equals(ex.getRequestMethod()) ? 201 : 204, "");
+        });
         servidor.start();
         cliente = clienteCon("correcta");
     }
@@ -123,6 +128,32 @@ class SupabaseApiClientTest {
         String patch = peticiones.get(peticiones.size() - 1);
         assertTrue(patch.contains("pedido_local_id=eq.42"));
         assertTrue(patch.contains("\"estado\":\"LISTO\""));
+    }
+
+    @Test
+    void publicarCatalogoHaceUpsertYDesactivaLosRetirados() {
+        cliente.publicarCatalogo(List.of(
+                new ProductoPublico(3, "Queque de chocolate", null, new java.math.BigDecimal("560.00")),
+                new ProductoPublico(7, "Brownies", "Caja de 6", new java.math.BigDecimal("390.00"))));
+
+        String upsert = peticiones.get(0);
+        assertTrue(upsert.startsWith("POST on_conflict=producto_id"));
+        assertTrue(upsert.contains("\"producto_id\":3"));
+        assertTrue(upsert.contains("\"activo\":true"));
+        assertTrue(upsert.contains("resolution=merge-duplicates"));
+        assertFalse(upsert.contains("costo"), "Nunca se publican costos");
+
+        String desactivar = peticiones.get(1);
+        assertTrue(desactivar.startsWith("PATCH"));
+        assertTrue(desactivar.contains("producto_id=not.in.(3,7)"));
+        assertTrue(desactivar.contains("\"activo\":false"));
+    }
+
+    @Test
+    void catalogoVacioDesactivaTodo() {
+        cliente.publicarCatalogo(List.of());
+        assertEquals(1, peticiones.size(), "Sin productos no se hace upsert");
+        assertTrue(peticiones.get(0).startsWith("PATCH activo=eq.true "));
     }
 
     @Test

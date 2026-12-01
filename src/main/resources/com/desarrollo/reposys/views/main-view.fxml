@@ -30,6 +30,7 @@
                         <MenuItem text="Importar pedidos web" onAction="#importarPedidosWeb">
                             <accelerator><KeyCodeCombination alt="UP" code="I" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
                         </MenuItem>
+                        <MenuItem text="Publicar catálogo web" onAction="#publicarCatalogo"/>
                         <SeparatorMenuItem/>
                         <MenuItem text="Salir" onAction="#salir">
                             <accelerator><KeyCodeCombination alt="UP" code="Q" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
