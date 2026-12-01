@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { responder } from "../consultar-estado/logica.ts";
-import { armarCorreo, type Correo, debeNotificar, elegirProveedor, type EventoWebhook, type FilaPedido, procesar }
-  from "../notificar-listo/logica.ts";
+import { armarCorreo, type Correo, debeNotificar, elegirProveedor, type EventoWebhook, type FilaPedido, procesar,
+  tipoDeAviso, type TipoAviso } from "../notificar-listo/logica.ts";
 
 test("elige Gmail si están sus secretos, si no Resend, si no ninguno", () => {
   const env = (valores: Record<string, string>) => (n: string) => valores[n];
@@ -111,13 +111,45 @@ function peticion(cuerpo: unknown, secreto = "s3cr3t"): Request {
   });
 }
 
-function dependencias(enviados: Correo[], marcados: number[], falla = false) {
+function dependencias(enviados: Correo[], marcados: number[], falla = false, tipos: TipoAviso[] = []) {
   return {
     secreto: "s3cr3t", negocio: "Repostería X", telefonoNegocio: "",
     enviar: async (c: Correo) => { if (falla) throw new Error("Resend caído"); enviados.push(c); },
-    marcarNotificado: async (id: number) => { marcados.push(id); },
+    marcarNotificado: async (id: number, tipo: TipoAviso) => { marcados.push(id); tipos.push(tipo); },
   };
 }
+
+function insercion(cambios: Partial<FilaPedido> = {}): EventoWebhook {
+  return { type: "INSERT", table: "pedidos_en_linea",
+    record: pedido({ estado: "RECIBIDO", ...cambios }), old_record: null };
+}
+
+test("al insertar un pedido con correo corresponde el aviso de recibido", () => {
+  assert.equal(tipoDeAviso(insercion()), "recibido");
+  assert.equal(tipoDeAviso(insercion({ correo: null })), null, "sin correo no hay aviso");
+  assert.equal(tipoDeAviso(insercion({ notificado_recibido_en: "2026-12-01T10:00:00Z" })), null);
+  assert.equal(tipoDeAviso(evento({})), "listo");
+  assert.equal(tipoDeAviso(evento({ estado: "CONFIRMADO" })), null);
+});
+
+test("el correo de recibido incluye código, detalle y personalización escapada", () => {
+  const c = armarCorreo(pedido({ estado: "RECIBIDO", personalizacion: "Feliz <b>día</b>" }),
+    "Repostería X", "2222-0000", "recibido");
+  assert.match(c.asunto, /Recibimos su pedido AB12CD34/);
+  assert.match(c.texto, /2 × Tarta de fresa/);
+  assert.match(c.texto, /Feliz <b>día<\/b>/, "el texto plano conserva lo escrito");
+  assert.ok(c.html.includes("Feliz &lt;b&gt;día&lt;/b&gt;"), "el HTML lo escapa");
+  assert.match(c.texto, /10:00/);
+});
+
+test("procesar un INSERT envía el aviso de recibido y marca esa columna", async () => {
+  const enviados: Correo[] = [], marcados: number[] = [], tipos: TipoAviso[] = [];
+  const resp = await procesar(peticion(insercion()), dependencias(enviados, marcados, false, tipos));
+  assert.equal(resp.status, 200);
+  assert.equal((await resp.json()).aviso, "recibido");
+  assert.match(enviados[0].asunto, /Recibimos/);
+  assert.deepEqual(tipos, ["recibido"]);
+});
 
 test("procesar envía el correo y marca el pedido como notificado", async () => {
   const enviados: Correo[] = [], marcados: number[] = [];
