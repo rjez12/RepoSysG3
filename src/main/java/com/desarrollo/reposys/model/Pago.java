@@ -34,7 +34,6 @@ public class Pago {
     @Column(nullable = false, length = 20)
     private MetodoPago metodo = MetodoPago.EFECTIVO;
 
-    /** Número de transferencia, comentario, etc. */
     @Column(length = 120)
     private String referencia;
 

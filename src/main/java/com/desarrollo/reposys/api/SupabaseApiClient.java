@@ -20,18 +20,7 @@ import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Cliente REST de Supabase para los pedidos que llegan desde la web (RA5).
- *
- * <ul>
- *   <li>Inicia sesión como el usuario del personal (Supabase Auth): con ese token la
- *       política RLS permite leer y actualizar pedidos_en_linea. La clave anon sola no puede.</li>
- *   <li>El token se reutiliza hasta un minuto antes de vencer y luego se pide otro.</li>
- *   <li>Las actualizaciones de estado son condicionales (filtran por el estado esperado),
- *       así dos equipos que importan a la vez no importan dos veces el mismo pedido.</li>
- * </ul>
- * Bloquea el hilo: desde la interfaz llamarlo con Tareas.enSegundoPlano.
- */
+/** El cliente REST bloquea el hilo. Invocarlo en segundo plano desde JavaFX. */
 public class SupabaseApiClient {
 
     private static final Duration TIEMPO_MAXIMO = Duration.ofSeconds(15);
@@ -59,7 +48,7 @@ public class SupabaseApiClient {
                 .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
     }
 
-    /** Cliente con las variables REPOSYS_SUPABASE_*; falla con un mensaje claro si falta alguna. */
+    /** Configuración desde REPOSYS_SUPABASE_*. */
     public static SupabaseApiClient desdeConfiguracion() {
         if (!Config.supabaseConfigurado()) {
             throw new SupabaseException("Supabase no está configurado. Defina REPOSYS_SUPABASE_URL y "
@@ -74,7 +63,7 @@ public class SupabaseApiClient {
         return new SupabaseApiClient(Config.get("supabase.url"), Config.get("supabase.anon.key"), correo, contrasena);
     }
 
-    // ------------------------------------------------------------------ Pedidos
+    // Pedidos
 
     /** Pedidos en estado RECIBIDO, del más antiguo al más reciente. */
     public List<PedidoEnLinea> listarRecibidos() {
@@ -83,11 +72,7 @@ public class SupabaseApiClient {
         return Arrays.asList(leer(enviar(req, 200), PedidoEnLinea[].class));
     }
 
-    /**
-     * Marca el pedido como importado sólo si sigue RECIBIDO.
-     *
-     * @return false si otro equipo ya lo había importado o rechazado
-     */
+    /** Devuelve false si el pedido ya no está RECIBIDO. */
     public boolean marcarImportado(long id, long pedidoLocalId) {
         ObjectNode cuerpo = json.createObjectNode()
                 .put("estado", "IMPORTADO")
@@ -96,7 +81,6 @@ public class SupabaseApiClient {
         return actualizarSiEstado(id, "RECIBIDO", cuerpo);
     }
 
-    /** Rechaza un pedido que no se puede atender (producto inexistente, fecha inválida…). */
     public boolean marcarRechazado(long id, String motivo) {
         ObjectNode cuerpo = json.createObjectNode()
                 .put("estado", "RECHAZADO")
@@ -104,7 +88,6 @@ public class SupabaseApiClient {
         return actualizarSiEstado(id, "RECIBIDO", cuerpo);
     }
 
-    /** Refleja en la web el estado del pedido local (CONFIRMADO, LISTO, ENTREGADO…). */
     public void actualizarEstado(long pedidoLocalId, String estado) {
         ObjectNode cuerpo = json.createObjectNode().put("estado", estado);
         HttpRequest req = autenticada(TABLA + "?pedido_local_id=eq." + pedidoLocalId)
@@ -115,10 +98,7 @@ public class SupabaseApiClient {
         enviar(req, 204);
     }
 
-    /**
-     * Estado que la web muestra de cada pedido ya importado y todavía abierto,
-     * como mapa número local → estado. Sirve para corregir diferencias.
-     */
+    /** Estados web por ID local para conciliación. */
     public java.util.Map<Long, String> estadosWebAbiertos() {
         HttpRequest req = autenticada(TABLA + "?select=pedido_local_id,estado"
                 + "&pedido_local_id=not.is.null&estado=not.in.(ENTREGADO,CANCELADO,RECHAZADO)")
@@ -130,7 +110,7 @@ public class SupabaseApiClient {
         return estados;
     }
 
-    // ------------------------------------------------------------------ Vínculo con la base
+    // Vínculo con la base
 
     /** Código de la base con la que está vinculado este proyecto, o vacío si aún no hay. */
     public java.util.Optional<String> baseVinculada() {
@@ -140,10 +120,7 @@ public class SupabaseApiClient {
                 : java.util.Optional.of(filas.get(0).path("base_id").asText());
     }
 
-    /**
-     * Reclama el vínculo para esta base. Si otra la reclamó en el mismo instante
-     * (conflicto 409), no falla: quien llama vuelve a leer y compara.
-     */
+    /** Si hay un 409, el llamador vuelve a leer el vínculo. */
     public void vincularBase(String baseId) {
         HttpRequest req = autenticada("/rest/v1/vinculo_base")
                 .header("Content-Type", "application/json")
@@ -157,17 +134,14 @@ public class SupabaseApiClient {
         }
     }
 
-    // ------------------------------------------------------------------ Catálogo
+    // Catálogo
 
-    /**
-     * Deja el catálogo web igual a la lista recibida: inserta o actualiza cada producto
-     * (upsert por producto_id) y desactiva los que ya no están. No borra nada.
-     */
+    /** Actualiza por producto_id y desactiva los ausentes. */
     public void publicarCatalogo(List<ProductoPublico> productos) {
         if (!productos.isEmpty()) {
             String cuerpo;
             try {
-                // Se envía activo=true explícito para reactivar un producto que vuelve a venderse
+                // Reactivar productos que vuelven al catálogo.
                 cuerpo = json.writeValueAsString(productos.stream().map(p -> {
                     ObjectNode fila = json.valueToTree(p);
                     fila.put("activo", true);
@@ -201,11 +175,11 @@ public class SupabaseApiClient {
                 .header("Prefer", "return=representation")
                 .method("PATCH", HttpRequest.BodyPublishers.ofString(cuerpo.toString()))
                 .build();
-        // Si el filtro no encontró la fila (ya no estaba en ese estado), Supabase devuelve []
+        // Una respuesta vacía indica un cambio concurrente.
         return leer(enviar(req, 200), JsonNode.class).size() > 0;
     }
 
-    // ------------------------------------------------------------------ Autenticación
+    // Autenticación
 
     private synchronized String token() {
         if (token == null || Instant.now().isAfter(tokenVence.minusSeconds(60))) {
@@ -232,12 +206,11 @@ public class SupabaseApiClient {
         return token;
     }
 
-    /** Olvida el token (por ejemplo, si Supabase lo rechazó por vencido). */
     private synchronized void invalidarToken() {
         token = null;
     }
 
-    // ------------------------------------------------------------------ HTTP
+    // HTTP
 
     private HttpRequest.Builder autenticada(String ruta) {
         return HttpRequest.newBuilder(URI.create(urlBase + ruta))
@@ -269,7 +242,6 @@ public class SupabaseApiClient {
 
     private void validar(HttpResponse<String> resp, int esperado) {
         int codigo = resp.statusCode();
-        // 200, 201 y 204 son éxito según lo que Supabase decida devolver
         if (codigo == esperado || (esperado >= 200 && esperado < 300 && codigo >= 200 && codigo < 300)) {
             return;
         }

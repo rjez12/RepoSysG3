@@ -18,19 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/**
- * Trae los pedidos enviados desde la web (Supabase) y los registra como pedidos locales.
- *
- * <p>Cada pedido web termina en uno de tres resultados:</p>
- * <ul>
- *   <li><b>importado</b>: se registró por {@link PedidoService#registrar} (mismas validaciones
- *       que en el mostrador) y en la web queda IMPORTADO con el número local;</li>
- *   <li><b>rechazado</b>: no se puede atender (producto inexistente, fecha inválida…) y en la
- *       web queda RECHAZADO con el motivo, que el cliente ve al consultar su código;</li>
- *   <li><b>pendiente</b>: falló la red o la base local; sigue RECIBIDO y se reintenta después.</li>
- * </ul>
- * La columna única pedidos.codigo_web impide duplicados aunque la red falle a la mitad.
- */
+/** El código web único evita duplicados al reintentar. */
 public class ImportacionService {
 
     public record PedidoImportado(String codigo, Long pedidoLocalId, String cliente) {
@@ -64,10 +52,7 @@ public class ImportacionService {
         this.vinculo = vinculo;
     }
 
-    /**
-     * Importa todos los pedidos RECIBIDOS. Es synchronized para que la importación manual
-     * y el monitor en segundo plano nunca procesen la misma lista al mismo tiempo.
-     */
+    /** La importación manual y la automática se ejecutan en serie. */
     public synchronized Resultado importarRecibidos() {
         List<PedidoImportado> importados = new ArrayList<>();
         List<PedidoRechazado> rechazados = new ArrayList<>();
@@ -85,7 +70,7 @@ public class ImportacionService {
                 Optional<Long> yaImportado = JPAUtil.consulta(em ->
                         pedidoDAO.buscarPorCodigoWeb(em, web.codigo()).map(Pedido::getId));
                 if (yaImportado.isPresent()) {
-                    // Se registró en un intento anterior pero no llegó a marcarse en la web
+                    // Reparar el estado web tras un intento parcial.
                     supabase.marcarImportado(web.id(), yaImportado.get());
                     continue;
                 }
@@ -101,7 +86,6 @@ public class ImportacionService {
                     pedido = construirPedido(web, clienteDe(web), producto.get());
                     idLocal = pedidoService.registrar(pedido).getId();
                 } catch (ReglaNegocioException e) {
-                    // Las mismas reglas del mostrador: fecha pasada, teléfono inválido, etc.
                     rechazar(web, e.getMessage(), rechazados);
                     continue;
                 } catch (PersistenceException e) {
@@ -115,17 +99,13 @@ public class ImportacionService {
                 supabase.marcarImportado(web.id(), idLocal);
                 importados.add(new PedidoImportado(web.codigo(), idLocal, pedido.getCliente().getNombre()));
             } catch (RuntimeException e) {
-                // Sin red o base caída: el pedido sigue RECIBIDO y se reintenta en la próxima vuelta
+                // Dejar RECIBIDO para reintentar.
                 errores.add(web.codigo() + ": " + e.getMessage());
             }
         }
         return new Resultado(importados, rechazados, errores);
     }
 
-    /**
-     * Refleja en la web el estado actual de un pedido local que vino de la web.
-     * No hace nada si el pedido se registró en el mostrador.
-     */
     public void sincronizarEstado(Long pedidoLocalId) {
         vinculo.asegurar();
         Optional<Pedido> pedido = JPAUtil.consulta(em -> pedidoDAO.buscarPorId(em, pedidoLocalId));
@@ -133,12 +113,7 @@ public class ImportacionService {
                 .ifPresent(p -> supabase.actualizarEstado(pedidoLocalId, estadoWeb(p.getEstado())));
     }
 
-    /**
-     * Corrige en la web los pedidos cuyo estado no coincide con el local (por ejemplo, si se
-     * confirmó sin internet). La base local manda: es la que registra el trabajo real.
-     *
-     * @return cuántos pedidos se corrigieron
-     */
+    /** El estado local prevalece al conciliar. */
     public synchronized int conciliarEstados() {
         vinculo.asegurar();
         java.util.Map<Long, String> enLaWeb = supabase.estadosWebAbiertos();
@@ -155,9 +130,8 @@ public class ImportacionService {
         return corregidos;
     }
 
-    // ------------------------------------------------------------------ Reglas de conversión
+    // Reglas de conversión
 
-    /** El cliente se reconoce por su teléfono; si es nuevo se registra con los datos del formulario. */
     private Cliente clienteDe(PedidoEnLinea web) {
         String direccion = vacioANulo(web.direccion());
         Cliente existente = JPAUtil.transaccion(em -> {

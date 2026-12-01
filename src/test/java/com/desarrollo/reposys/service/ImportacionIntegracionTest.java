@@ -22,13 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Importación de punta a punta: PostgreSQL real (con las migraciones de Flyway) y un
- * servidor local que imita a Supabase. Sólo corre si se pide explícitamente, porque
- * escribe en la base indicada por REPOSYS_DB_URL. Úsese con una base de pruebas:
- *
- *   $env:REPOSYS_PRUEBAS_INTEGRACION="si"; .\mvnw.cmd test -Dtest=ImportacionIntegracionTest
- */
+/** Ejecutar solo con una base de pruebas. Escribe en REPOSYS_DB_URL. */
 @EnabledIfEnvironmentVariable(named = "REPOSYS_PRUEBAS_INTEGRACION", matches = "si")
 class ImportacionIntegracionTest {
 
@@ -54,7 +48,7 @@ class ImportacionIntegracionTest {
             p.setMinutosHorno(40);
             p.setUnidadesPorHorneada(1);
             em.persist(p);
-            // Mismo teléfono que el pedido web pero escrito con guion: debe reconocerse
+            // El teléfono con guion corresponde al mismo cliente.
             em.persist(new Cliente("Cliente existente", telefonoExistente.substring(0, 4) + "-"
                     + telefonoExistente.substring(4)));
         });
@@ -66,7 +60,7 @@ class ImportacionIntegracionTest {
         supabaseFalso = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         supabaseFalso.createContext("/auth/v1/token", ex -> responder(ex, 200,
                 "{\"access_token\":\"t\",\"expires_in\":3600}"));
-        // Vínculo: vacío al principio; la importación lo reclama con el código de la base real
+        // Simular un proyecto aún sin vínculo.
         supabaseFalso.createContext("/rest/v1/vinculo_base", ex -> {
             String cuerpo = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             if ("POST".equals(ex.getRequestMethod())) {
@@ -79,7 +73,7 @@ class ImportacionIntegracionTest {
         supabaseFalso.createContext("/rest/v1/pedidos_en_linea", ex -> {
             String cuerpo = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             if ("GET".equals(ex.getRequestMethod())) {
-                // Siempre devuelve ambos como RECIBIDOS: simula que el PATCH anterior "se perdió"
+                // Simular un PATCH perdido.
                 responder(ex, 200, json);
             } else {
                 patches.add(ex.getRequestURI().getRawQuery() + " " + cuerpo);
@@ -114,7 +108,7 @@ class ImportacionIntegracionTest {
         assertEquals(0, new BigDecimal("1500").compareTo(pedido.getTotal()));
         assertTrue(patches.stream().anyMatch(p -> p.contains("\"pedido_local_id\":" + idLocal)));
 
-        // Reintento con el mismo pedido aún RECIBIDO en la nube: no debe crear otro
+        // El reintento no debe duplicar el pedido.
         ImportacionService.Resultado segunda = importacion.importarRecibidos();
         assertTrue(segunda.importados().isEmpty(), "No debe importar dos veces el mismo código");
         long copias = JPAUtil.consulta(em -> em.createQuery(
@@ -122,7 +116,6 @@ class ImportacionIntegracionTest {
                 .setParameter("c", codigoValido).getSingleResult());
         assertEquals(1, copias);
 
-        // El vínculo quedó con el código real de esta base (tabla instalacion, V5)
         String codigoLocal = JPAUtil.consulta(em -> em.createNativeQuery(
                 "SELECT CAST(id AS TEXT) FROM {h-schema}instalacion").getSingleResult().toString());
         assertEquals(codigoLocal, baseVinculada);

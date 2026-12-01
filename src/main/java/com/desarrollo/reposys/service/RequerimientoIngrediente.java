@@ -4,7 +4,6 @@ import com.desarrollo.reposys.model.Ingrediente;
 
 import java.math.BigDecimal;
 
-/** Cuánto se necesita de un ingrediente frente a lo que hay en existencia. */
 public record RequerimientoIngrediente(Ingrediente ingrediente, BigDecimal requerido, BigDecimal disponible) {
 
     public BigDecimal faltante() {

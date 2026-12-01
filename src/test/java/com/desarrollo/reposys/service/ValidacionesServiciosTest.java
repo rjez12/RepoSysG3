@@ -10,10 +10,6 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Reglas que los servicios validan ANTES de abrir la conexión: se prueban sin base de datos.
- * (T7: ClienteService, PagoService y validación de pedidos.)
- */
 class ValidacionesServiciosTest {
 
     private final ClienteService clientes = new ClienteService();

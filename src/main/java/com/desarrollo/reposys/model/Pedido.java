@@ -43,7 +43,7 @@ public class Pedido {
     @Column(columnDefinition = "TEXT")
     private String notas;
 
-    /** Código del pedido enviado desde la web (Supabase); null si se registró en el mostrador. */
+    /** Código web. Null para pedidos de mostrador. */
     @Column(name = "codigo_web", length = 8, unique = true)
     private String codigoWeb;
 

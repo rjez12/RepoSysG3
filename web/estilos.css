@@ -25,7 +25,7 @@ body {
 
 .contenedor { max-width: 720px; margin: 0 auto; padding: 0 16px; }
 
-/* ---------- Cabecera ---------- */
+/* Cabecera */
 .cabecera {
     background: linear-gradient(120deg, var(--cacao-profundo) 0%, var(--cacao) 55%, #7A4A3C 100%);
     color: #FBF1E6;
@@ -38,7 +38,7 @@ h1 { font-size: clamp(2rem, 6vw, 2.75rem); margin: 6px 0 8px; }
 
 .principal { margin-top: -48px; padding-bottom: 32px; display: grid; gap: 20px; }
 
-/* ---------- Tarjetas y formulario ---------- */
+/* Tarjetas y formulario */
 .tarjeta {
     background: #FFFDF9;
     border: 1px solid var(--borde);
@@ -116,7 +116,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .aviso-error { background: #F2D6D3; color: #8C2F28; }
 .aviso-ok { background: #DDEBD5; color: var(--exito); }
 
-/* ---------- Confirmación ---------- */
+/* Confirmación */
 .confirmacion { text-align: center; border-top: 4px solid var(--terracota); }
 .confirmacion .etiqueta { color: var(--exito); text-transform: uppercase; font-size: .8rem; letter-spacing: .08em; }
 .codigo {
@@ -142,7 +142,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .resumen dd { margin: 0; font-weight: 600; }
 .acciones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-/* ---------- Consulta ---------- */
+/* Consulta */
 .consulta { align-items: flex-end; }
 .consulta .campo { margin-bottom: 0; }
 #codigo-consulta { text-transform: uppercase; letter-spacing: .12em; font-family: Consolas, monospace; }

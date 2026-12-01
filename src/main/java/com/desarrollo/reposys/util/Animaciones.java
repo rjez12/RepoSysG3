@@ -8,7 +8,7 @@ import javafx.animation.TranslateTransition;
 import javafx.scene.Node;
 import javafx.util.Duration;
 
-/** Transiciones cortas de la interfaz. Si se pide otra sobre el mismo nodo, la anterior se detiene. */
+/** Una transición activa por nodo. */
 public final class Animaciones {
 
     private static final String CLAVE = "reposys.animacion";
@@ -17,7 +17,6 @@ public final class Animaciones {
     private Animaciones() {
     }
 
-    /** Aparece desde 8 px más abajo con un desvanecido. Para cambios de módulo y fichas. */
     public static void entrar(Node nodo) {
         FadeTransition fade = new FadeTransition(ENTRADA, nodo);
         fade.setFromValue(0);
@@ -28,7 +27,6 @@ public final class Animaciones {
         reproducir(nodo, new ParallelTransition(fade, mover));
     }
 
-    /** Destello breve para señalar la tarjeta que acaba de cambiar. */
     public static void resaltar(Node nodo) {
         nodo.getStyleClass().add("resaltada");
         FadeTransition bajar = new FadeTransition(Duration.millis(180), nodo);

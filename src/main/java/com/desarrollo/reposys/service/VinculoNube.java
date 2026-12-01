@@ -8,16 +8,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Candado que asegura que un proyecto de Supabase sincroniza con UNA sola base del negocio.
- *
- * <p>La primera vez reclama el vínculo con el código de la base local (tabla instalacion).
- * Si Supabase ya está vinculado a otra base, lanza SupabaseException y no deja importar,
- * publicar ni sincronizar: así dos bases distintas nunca se pisan el catálogo ni los pedidos.
- * Las computadoras conectadas a la misma base comparten el código y funcionan juntas.</p>
- *
- * <p>Una vez comprobado, el resultado se recuerda (no consulta la red en cada vuelta).</p>
- */
+/** Bloquea la sincronización si el proyecto ya tiene otra base vinculada. */
 public class VinculoNube {
 
     private final Supplier<String> baseLocal;
@@ -61,7 +52,7 @@ public class VinculoNube {
         return uuid.length() > 8 ? uuid.substring(0, 8) + "…" : uuid;
     }
 
-    /** {h-schema} es reemplazado por Hibernate con el esquema configurado (public o reposys). */
+    /** Hibernate sustituye {h-schema}. */
     private static String leerBaseLocal() {
         return JPAUtil.consulta(em -> em.createNativeQuery("SELECT CAST(id AS TEXT) FROM {h-schema}instalacion")
                 .getSingleResult().toString());

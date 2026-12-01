@@ -1,17 +1,4 @@
--- =====================================================================================
--- RepoSys · Supabase · Tarea 3
--- Tabla de pedidos que los clientes envían desde el formulario web.
--- La app de escritorio los importa a su base local (PostgreSQL) como Pedido.
---
--- Cómo aplicarlo: Supabase → SQL Editor → pegar todo este archivo → Run.
--- Es idempotente: puede ejecutarse más de una vez sin duplicar nada.
---
--- Seguridad (Row Level Security):
---   anon           (formulario web, clave pública)  → SOLO puede INSERTAR pedidos nuevos.
---   authenticated  (personal, desde la app)         → puede LEER y ACTUALIZAR.
---   Nadie puede BORRAR desde la API: un pedido se rechaza o se cancela, no se elimina.
---   El cliente consulta su estado por código mediante la Edge Function consultar-estado.
--- =====================================================================================
+-- Pedidos web. El rol anónimo solo puede crear pedidos.
 
 create table if not exists public.pedidos_en_linea (
     id               bigint generated always as identity primary key,
@@ -51,7 +38,7 @@ create table if not exists public.pedidos_en_linea (
 comment on table public.pedidos_en_linea is
     'Pedidos enviados por clientes desde el formulario web; la app de escritorio los importa.';
 
--- Consultas reales: el monitor busca los RECIBIDOS por orden de llegada; la Edge Function, por código.
+-- Índices para importación y consulta por código.
 create index if not exists idx_pedidos_en_linea_estado on public.pedidos_en_linea (estado, creado_en);
 
 -- actualizado_en se mantiene solo
@@ -68,7 +55,7 @@ create trigger trg_pedidos_en_linea_actualizado
     before update on public.pedidos_en_linea
     for each row execute function public.tocar_actualizado_en();
 
--- ------------------------------------------------------------------- Row Level Security
+-- Row Level Security
 alter table public.pedidos_en_linea enable row level security;
 
 -- Permisos de tabla (RLS filtra encima de estos)

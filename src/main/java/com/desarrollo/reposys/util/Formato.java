@@ -57,7 +57,6 @@ public final class Formato {
         return DIA_CORTO.format(t);
     }
 
-    /** Nombre legible del estado: EN_PRODUCCION → "En producción". */
     public static String estado(EstadoPedido e) {
         if (e == null) {
             return "";

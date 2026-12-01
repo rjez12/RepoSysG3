@@ -11,24 +11,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Sincronización automática con la nube en un hilo propio (RA3).
- *
- * <ul>
- *   <li><b>Un solo hilo</b> ({@code monitor-nube}) con retraso fijo entre ciclos: un ciclo
- *       nunca empieza antes de que termine el anterior, aunque la red esté lenta.</li>
- *   <li><b>Acceso compartido:</b> la importación manual (Ctrl+I) y la de este hilo usan el
- *       mismo ImportacionService, cuyos métodos son synchronized.</li>
- *   <li><b>Estado visible:</b> el último resultado se guarda en una AtomicReference, que la
- *       interfaz lee desde otro hilo sin bloqueos.</li>
- *   <li><b>Detención controlada:</b> {@link #detener()} espera a que termine el ciclo en curso
- *       y luego interrumpe; el hilo es daemon para no impedir que la aplicación se cierre.</li>
- * </ul>
- * No usa JavaFX: quien lo crea decide cómo mostrar cada resultado (Platform.runLater).
- */
+/** Ejecuta un ciclo a la vez en un hilo independiente. */
 public class MonitorNube {
 
-    /** Resultado de una vuelta del monitor. */
     public record Ciclo(LocalDateTime momento, List<ImportacionService.PedidoImportado> importados,
                         List<ImportacionService.PedidoRechazado> rechazados, int estadosCorregidos,
                         boolean catalogoPublicado, String error) {
@@ -50,12 +35,10 @@ public class MonitorNube {
     private ScheduledFuture<?> tarea;
     private volatile Consumer<Ciclo> alTerminarCiclo = c -> { };
 
-    /** Monitor real: importa, concilia estados y publica el catálogo si cambió. */
     public MonitorNube(ImportacionService importacion, CatalogoWebService catalogo, long intervaloSegundos) {
         this(() -> cicloCompleto(importacion, catalogo), intervaloSegundos);
     }
 
-    /** Constructor con el trabajo inyectado (permite probar el hilo sin red ni base). */
     MonitorNube(Supplier<Ciclo> trabajo, long intervaloSegundos) {
         this.trabajo = Objects.requireNonNull(trabajo);
         if (intervaloSegundos < 1) {
@@ -69,7 +52,7 @@ public class MonitorNube {
         this.alTerminarCiclo = accion == null ? c -> { } : accion;
     }
 
-    /** Arranca de inmediato y luego cada {@code intervaloSegundos}. No hace nada si ya corre. */
+    /** El primer ciclo es inmediato. */
     public synchronized void iniciar() {
         if (estaActivo()) {
             return;
@@ -82,10 +65,7 @@ public class MonitorNube {
         tarea = ejecutor.scheduleWithFixedDelay(this::ejecutarCiclo, 0, intervaloSegundos, TimeUnit.SECONDS);
     }
 
-    /**
-     * Detiene el monitor: no programa más vueltas, espera hasta 10 s a que termine la
-     * vuelta en curso (para no dejar una importación a medias) y luego interrumpe.
-     */
+    /** Espera hasta 10 segundos antes de interrumpir el ciclo. */
     public synchronized void detener() {
         if (ejecutor == null) {
             return;
@@ -108,7 +88,7 @@ public class MonitorNube {
         return ejecutor != null && !ejecutor.isShutdown();
     }
 
-    /** Último resultado (null si aún no termina ninguna vuelta). Seguro desde cualquier hilo. */
+    /** Devuelve null antes del primer ciclo. */
     public Ciclo ultimoCiclo() {
         return ultimo.get();
     }
@@ -122,7 +102,7 @@ public class MonitorNube {
         try {
             ciclo = trabajo.get();
         } catch (RuntimeException e) {
-            // Un error (sin internet, base caída) no debe matar el hilo: se informa y se reintenta
+            // Continuar el monitor tras un error.
             ciclo = new Ciclo(LocalDateTime.now(), List.of(), List.of(), 0, false,
                     e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         }
@@ -135,7 +115,7 @@ public class MonitorNube {
     }
 
     private static Ciclo cicloCompleto(ImportacionService importacion, CatalogoWebService catalogo) {
-        // El catálogo primero: así un pedido de un producto recién creado ya es válido en la web
+        // Publicar el catálogo antes de importar.
         boolean publicado = catalogo.publicarSiCambio();
         ImportacionService.Resultado r = importacion.importarRecibidos();
         int corregidos = importacion.conciliarEstados();

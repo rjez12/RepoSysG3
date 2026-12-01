@@ -15,10 +15,7 @@ public class TareaProduccionDAO extends GenericDAO<TareaProduccion, Long> {
         super(TareaProduccion.class);
     }
 
-    /**
-     * ¿El recurso ya está ocupado en algún momento entre inicio y fin?
-     * Dos intervalos se cruzan si uno empieza antes de que el otro termine y viceversa.
-     */
+    /** Los intervalos contiguos no se solapan. */
     public boolean recursoOcupado(EntityManager em, Recurso recurso, LocalDateTime inicio, LocalDateTime fin) {
         Long cruces = em.createQuery("""
                         SELECT COUNT(t) FROM TareaProduccion t

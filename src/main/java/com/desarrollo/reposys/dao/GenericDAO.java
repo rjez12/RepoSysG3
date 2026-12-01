@@ -5,10 +5,7 @@ import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Operaciones CRUD comunes. Los DAO reciben el EntityManager desde el servicio,
- * que es quien decide dónde empieza y termina la transacción (ver JPAUtil).
- */
+/** El servicio controla la transacción. */
 public abstract class GenericDAO<T, ID> {
 
     private final Class<T> clase;
@@ -25,7 +22,6 @@ public abstract class GenericDAO<T, ID> {
         return em.createQuery("SELECT e FROM " + clase.getSimpleName() + " e", clase).getResultList();
     }
 
-    /** Inserta si es nuevo, actualiza si ya existe. Devuelve la instancia administrada. */
     public T guardar(EntityManager em, T entidad, boolean esNuevo) {
         if (esNuevo) {
             em.persist(entidad);

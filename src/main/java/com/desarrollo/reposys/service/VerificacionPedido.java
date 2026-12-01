@@ -3,7 +3,6 @@ package com.desarrollo.reposys.service;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Lo que se le muestra al usuario antes de confirmar un pedido. */
 public record VerificacionPedido(Long pedidoId,
                                  BigDecimal total,
                                  BigDecimal costoEstimado,

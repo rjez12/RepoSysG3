@@ -23,7 +23,7 @@ public class DetallePedido {
     @Column(nullable = false)
     private int cantidad;
 
-    /** Precio congelado al momento del pedido (si luego cambia el precio del producto no afecta). */
+    /** Precio vigente al registrar el pedido. */
     @Column(name = "precio_unitario", nullable = false, precision = 12, scale = 2)
     private BigDecimal precioUnitario;
 

@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
-/** Calendario nacional de Nicaragua con caché anual y respaldo para trabajo sin conexión. */
+/** Feriados de Nicaragua con caché anual y respaldo local. */
 public final class FeriadosApiClient {
     private static final Logger LOG = Logger.getLogger(FeriadosApiClient.class.getName());
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();

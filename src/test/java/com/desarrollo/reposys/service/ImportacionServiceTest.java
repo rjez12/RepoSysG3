@@ -14,7 +14,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Reglas de conversión de un pedido web a un pedido local (sin base de datos ni red). */
 class ImportacionServiceTest {
 
     private static Producto producto(String nombre, String precio) {

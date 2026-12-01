@@ -12,11 +12,7 @@ import javafx.stage.Popup;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
-/**
- * Aviso flotante en la esquina inferior derecha que desaparece solo, para avisar de
- * pedidos web sin interrumpir lo que el usuario está haciendo (a diferencia de un Alert).
- * Un clic lo cierra. Si llega otro aviso, reemplaza al anterior.
- */
+/** Un aviso nuevo reemplaza al anterior. */
 final class Notificaciones {
 
     private static Popup actual;

@@ -29,10 +29,6 @@ import javafx.scene.layout.VBox;
 import java.net.URL;
 import java.util.List;
 
-/**
- * Ventana principal: menú superior (Archivo, Reportes, Ayuda), barra lateral de módulos
- * y el contenido en el centro. Ctrl+1 … Ctrl+8 abren los módulos en el orden de la barra lateral.
- */
 public class MainController {
 
     /** Módulos en el orden de la barra lateral y de los atajos Ctrl+1 … Ctrl+8. */
@@ -65,7 +61,6 @@ public class MainController {
     @FXML private Label lblNube;
     @FXML private CheckMenuItem chkSincronizacion;
 
-    /** Controlador del módulo abierto, para recargarlo cuando llegan pedidos web. */
     private Object controladorActual;
     @FXML
     private void initialize() {
@@ -79,7 +74,7 @@ public class MainController {
         prepararSincronizacion();
     }
 
-    // ------------------------------------------------------------------ Sincronización (T6)
+    // Sincronización
 
     private void prepararSincronizacion() {
         if (!Config.supabaseConfigurado()) {
@@ -90,7 +85,7 @@ public class MainController {
         }
         try {
             MonitorNube monitor = ServiciosNube.monitor();
-            // El monitor corre en su propio hilo: la interfaz sólo se toca con Platform.runLater
+            // Actualizar la interfaz en el hilo de JavaFX.
             monitor.alTerminarCiclo(ciclo -> Platform.runLater(() -> alTerminarCiclo(ciclo)));
             monitor.iniciar();
             chkSincronizacion.setSelected(true);
@@ -101,7 +96,6 @@ public class MainController {
         }
     }
 
-    /** Archivo → Sincronización automática: inicia o detiene el hilo del monitor. */
     @FXML
     private void alternarSincronizacion() {
         MonitorNube monitor = ServiciosNube.monitor();
@@ -109,7 +103,7 @@ public class MainController {
             monitor.iniciar();
             mostrarNube("Sincronizando…", "nube-activa");
         } else {
-            // detener() espera a que termine la vuelta en curso: se hace fuera del hilo de JavaFX
+            // Esperar fuera del hilo de JavaFX.
             mostrarNube("Deteniendo…", "nube-apagada");
             Tareas.enSegundoPlano("detener-monitor", () -> {
                 monitor.detener();
@@ -170,12 +164,10 @@ public class MainController {
         }
     }
 
-    /** Lo llama ReposysApplication.stop(): detiene el hilo del monitor de forma ordenada. */
     public static void cerrarServiciosNube() {
         ServiciosNube.detenerMonitor();
     }
 
-    /** Acceso para que otras vistas (p. ej. Inicio → «Ver pedido») naveguen sin acoplarse entre sí. */
     public static MainController actual() {
         return instancia;
     }
@@ -189,21 +181,18 @@ public class MainController {
     @FXML private void irPlanificacion() { abrir(MODULOS.get(6)); }
     @FXML private void irCompras() { abrir(MODULOS.get(7)); }
 
-    /** Abre Pedidos con ese pedido seleccionado y su ficha visible. */
     public void abrirPedido(Long pedidoId) {
         if (abrir(MODULOS.get(1)) instanceof PedidosController pedidos) {
             pedidos.seleccionarPedido(pedidoId);
         }
     }
 
-    /** Abre Pagos con ese pedido seleccionado (desde la ficha de Pedidos). */
     public void abrirPagos(Long pedidoId) {
         if (abrir(MODULOS.get(3)) instanceof PagosController pagos) {
             pagos.seleccionarPedido(pedidoId);
         }
     }
 
-    /** Archivo → Nuevo pedido (Ctrl+N): va a Pedidos y abre el diálogo. */
     @FXML
     private void nuevoPedido() {
         if (abrir(MODULOS.get(1)) instanceof PedidosController pedidos) {
@@ -211,7 +200,6 @@ public class MainController {
         }
     }
 
-    /** Archivo → Importar pedidos web (Ctrl+I): trae de Supabase los pedidos RECIBIDOS. */
     @FXML
     private void importarPedidosWeb() {
         raiz.setCursor(Cursor.WAIT);
@@ -230,7 +218,6 @@ public class MainController {
                 });
     }
 
-    /** Archivo → Publicar catálogo web: sube los productos activos a Supabase. */
     @FXML
     private void publicarCatalogo() {
         raiz.setCursor(Cursor.WAIT);

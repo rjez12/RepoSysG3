@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 
-/** Cantidad de un ingrediente (en su unidad base) necesaria para UNA unidad del producto. */
+/** Ingrediente en unidad base por producto. */
 @Entity
 @Table(name = "items_receta",
         uniqueConstraints = @UniqueConstraint(columnNames = {"producto_id", "ingrediente_id"}))

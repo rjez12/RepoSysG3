@@ -1,17 +1,4 @@
--- =====================================================================================
--- RepoSys · Supabase · Catálogo público
--- Productos que la app de escritorio publica para que el formulario web los muestre.
--- Sólo se publica lo que el cliente necesita ver: nombre, descripción y precio.
--- Costos, recetas e inventario NUNCA salen de la base local.
---
--- Cómo aplicarlo: Supabase → SQL Editor → pegar todo este archivo → Run.
--- Requiere haber aplicado antes 001_pedidos_en_linea.sql. Es idempotente.
---
--- Seguridad (Row Level Security):
---   anon           → LEE sólo los productos activos (para la lista del formulario).
---   authenticated  → la app publica: inserta y actualiza (upsert) y desactiva.
---   Nadie borra: un producto retirado queda activo = false y deja de mostrarse.
--- =====================================================================================
+-- Catálogo público de productos activos. Requiere la migración 001.
 
 create table if not exists public.catalogo_publico (
     producto_id     bigint primary key,            -- mismo id que en la base local
@@ -52,10 +39,8 @@ drop policy if exists "personal_actualiza_catalogo" on public.catalogo_publico;
 create policy "personal_actualiza_catalogo" on public.catalogo_publico
     for update to authenticated using (true) with check (true);
 
--- ----------------------------------------------------------------- Validación de pedidos
--- Un pedido web sólo se acepta si pide un producto publicado y activo. Así el formulario
--- no puede mandar nombres inventados aunque alguien llame a la API sin usar la página.
--- El nombre se guarda tal como está en el catálogo (mayúsculas y tildes correctas).
+-- Validación de pedidos
+-- Acepta productos activos y usa su nombre del catálogo.
 create or replace function public.validar_producto_pedido()
 returns trigger
 language plpgsql

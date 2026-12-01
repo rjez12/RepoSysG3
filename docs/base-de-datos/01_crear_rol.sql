@@ -1,5 +1,4 @@
--- Ejecutar como administrador en la base reposys. Este rol es propietario del
--- esquema y se utiliza solo para Flyway/migraciones, nunca para operación diaria.
+-- Ejecutar como administrador en la base reposys.
 CREATE ROLE reposys_migrator LOGIN;
 -- Configure contraseñas de forma interactiva en psql: \password reposys_migrator
 CREATE ROLE reposys_app LOGIN;
@@ -15,8 +14,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE reposys_migrator IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE reposys_migrator IN SCHEMA public
     GRANT USAGE, SELECT ON SEQUENCES TO reposys_app;
 
--- Base que ya existía (tablas creadas antes por postgres): las migraciones futuras
--- necesitan que reposys_migrator sea el dueño de las tablas para poder modificarlas.
+-- Dar al rol de migración la propiedad de las tablas previas.
 DO $$
 DECLARE t record;
 BEGIN
@@ -25,7 +23,4 @@ BEGIN
     END LOOP;
 END $$;
 
--- Uso:
---   * Instalar o actualizar la versión:  REPOSYS_DB_USER=reposys_migrator (aplica migraciones).
---   * Operación diaria en el negocio:    REPOSYS_DB_USER=reposys_app (sólo lee y escribe datos;
---     Flyway sólo verifica que no haya migraciones pendientes).
+-- Usar reposys_migrator para migrar y reposys_app para operar.

@@ -16,7 +16,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Productos y sus recetas; calcula el costo estimado a partir de los ingredientes. */
 public class ProductoService {
 
     private final ProductoDAO productoDAO = new ProductoDAO();
@@ -97,7 +96,6 @@ public class ProductoService {
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Margen de ganancia en porcentaje sobre el precio de venta. */
     public static BigDecimal margenPorcentaje(Producto producto) {
         if (producto.getPrecioVenta().signum() == 0) {
             return BigDecimal.ZERO;

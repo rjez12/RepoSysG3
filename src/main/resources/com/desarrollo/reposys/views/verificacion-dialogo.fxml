@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Contenido del diálogo «Verificar y confirmar». Los botones los agrega VerificacionDialogoController. -->
+<!-- Los botones se agregan desde el controlador. -->
 <VBox spacing="14" prefWidth="680" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.desarrollo.reposys.controller.VerificacionDialogoController">
     <padding><Insets top="8" right="4" bottom="4" left="4"/></padding>

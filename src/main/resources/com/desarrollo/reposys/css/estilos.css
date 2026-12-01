@@ -1,13 +1,4 @@
-/*
- * Tema RepoSys
- *   cacao      #472B27  navegación y superficies oscuras
- *   cacao-alto #5E3A34  hover sobre cacao
- *   crema      #F8F4EE  fondo
- *   arena      #EFE6DC  superficies secundarias y columnas
- *   terracota  #C77D63  acento
- *   terracota-oscuro #964C38  botones con texto blanco
- *   texto      #3A2724 / secundario #7A6A5F
- */
+/* Tema RepoSys */
 .root {
     -cacao: #472B27;
     -cacao-alto: #5E3A34;
@@ -30,7 +21,7 @@
     -fx-selection-bar-non-focused: #E7CBBF;
 }
 
-/* ---------- Estructura ---------- */
+/* Estructura */
 
 .barra-lateral {
     -fx-background-color: -cacao;
@@ -124,7 +115,7 @@
 .menu-item:focused .accelerator-text { -fx-text-fill: white; }
 .menu-item:disabled .label { -fx-text-fill: #B8AAA0; }
 
-/* ---------- Tipografía ---------- */
+/* Tipografía */
 
 .titulo {
     -fx-font-family: "Georgia", "Times New Roman", serif;
@@ -142,7 +133,7 @@
     -fx-text-fill: -texto-suave;
 }
 
-/* ---------- Tarjetas e indicadores ---------- */
+/* Tarjetas e indicadores */
 
 .tarjeta {
     -fx-background-color: white;
@@ -185,7 +176,7 @@
 .vitrina .boton-claro:hover { -fx-background-color: white; }
 .vitrina .boton-claro:focused { -fx-border-color: white; -fx-border-radius: 10; -fx-border-width: 2; }
 
-/* ---------- Botones ---------- */
+/* Botones */
 
 .button { -fx-background-radius: 8; -fx-padding: 7 14; -fx-cursor: hand; }
 .button:focused { -fx-border-color: -terracota; -fx-border-radius: 8; -fx-border-width: 2; -fx-padding: 5 12; }
@@ -198,7 +189,7 @@
 .boton-peligro { -fx-background-color: #A63A32; -fx-text-fill: white; }
 .boton-peligro:hover { -fx-background-color: #8C2F28; }
 
-/* ---------- Barra de herramientas del módulo ---------- */
+/* Barra de herramientas del módulo */
 
 .barra-acciones {
     -fx-background-color: transparent;
@@ -224,7 +215,7 @@
 .segmento .derecha { -fx-background-radius: 0 8 8 0; -fx-border-radius: 0 8 8 0; }
 .check-box { -fx-text-fill: -texto-suave; }
 
-/* ---------- Tablero (Taller) ---------- */
+/* Tablero (Taller) */
 
 .tablero-scroll, .tablero-scroll > .viewport { -fx-background-color: transparent; -fx-background: transparent; }
 .columna {
@@ -284,7 +275,7 @@
 .estado.estado-entregado { -fx-background-color: #E3E3E3; -fx-text-fill: #555555; }
 .estado.estado-cancelado { -fx-background-color: #F2D6D3; -fx-text-fill: #8C2F28; }
 
-/* ---------- Ficha del pedido ---------- */
+/* Ficha del pedido */
 
 .ficha {
     -fx-background-color: #FFFDF9;
@@ -312,7 +303,7 @@
 .ficha-monto { -fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: -texto; }
 .ficha-vacia { -fx-padding: 26; -fx-spacing: 6; -fx-alignment: center; }
 
-/* ---------- Formularios y tablas ---------- */
+/* Formularios y tablas */
 
 .panel-formulario {
     -fx-background-color: white;

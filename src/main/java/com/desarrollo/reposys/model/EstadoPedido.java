@@ -3,10 +3,6 @@ package com.desarrollo.reposys.model;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * Ciclo de vida de un pedido. Las transiciones permitidas evitan, por ejemplo,
- * entregar un pedido que nunca se confirmó.
- */
 public enum EstadoPedido {
     PENDIENTE,      // registrado, aún sin verificar insumos ni horario
     CONFIRMADO,     // insumos descontados y tareas programadas

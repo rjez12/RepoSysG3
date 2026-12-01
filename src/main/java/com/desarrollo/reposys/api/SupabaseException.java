@@ -1,6 +1,5 @@
 package com.desarrollo.reposys.api;
 
-/** Fallo al comunicarse con Supabase (sin red, credenciales inválidas, respuesta inesperada). */
 public class SupabaseException extends RuntimeException {
 
     private final int codigoHttp;

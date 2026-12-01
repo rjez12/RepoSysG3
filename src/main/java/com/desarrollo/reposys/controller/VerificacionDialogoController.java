@@ -21,11 +21,6 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Diálogo «Verificar y confirmar»: muestra ingredientes requeridos frente a existencias,
- * costo y ganancia estimada, y el horario de producción propuesto. Si el horno no alcanza,
- * ofrece las fechas de entrega alternativas. Sólo permite confirmar si todo cuadra.
- */
 public class VerificacionDialogoController {
 
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -54,7 +49,6 @@ public class VerificacionDialogoController {
     /** true si el pedido cambió (se reprogramó o se confirmó): Pedidos debe recargar. */
     private boolean huboCambios;
 
-    /** Muestra el resultado de la verificación. Devuelve true si el pedido cambió. */
     public static boolean mostrar(Window duenio, VerificacionPedido verificacion, PedidoService servicio) {
         try {
             FXMLLoader loader = new FXMLLoader(ReposysApplication.class.getResource("views/verificacion-dialogo.fxml"));
@@ -75,8 +69,7 @@ public class VerificacionDialogoController {
             panel.getButtonTypes().addAll(confirmar, cerrar);
             c.botonConfirmar = panel.lookupButton(confirmar);
 
-            // Confirma antes de cerrar; si el servicio lo rechaza (otro pedido tomó el horno, etc.)
-            // se muestra el motivo, se vuelve a verificar y el diálogo queda abierto.
+            // Si falla la confirmación, mantener el diálogo abierto.
             c.botonConfirmar.addEventFilter(ActionEvent.ACTION, e -> {
                 try {
                     servicio.confirmar(c.verificacion.pedidoId());
@@ -102,7 +95,6 @@ public class VerificacionDialogoController {
         colDisponible.setCellValueFactory(c -> new SimpleStringProperty(cantidad(c.getValue(), c.getValue().disponible())));
         colFaltante.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().alcanza() ? "—" : cantidad(c.getValue(), c.getValue().faltante())));
-        // Faltantes en rojo, igual que Ingredientes bajo mínimo
         tablaIngredientes.setRowFactory(t -> new TableRow<>() {
             @Override
             protected void updateItem(RequerimientoIngrediente r, boolean vacio) {

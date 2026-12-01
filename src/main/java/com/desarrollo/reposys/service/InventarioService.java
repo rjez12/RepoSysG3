@@ -47,7 +47,6 @@ public class InventarioService {
         });
     }
 
-    /** Registra una compra: suma existencia y, opcionalmente, actualiza el costo unitario. */
     public void registrarEntrada(Long ingredienteId, BigDecimal cantidad, BigDecimal nuevoCostoUnitario) {
         if (cantidad == null || cantidad.signum() <= 0) {
             throw new ReglaNegocioException("La cantidad de entrada debe ser mayor que cero.");
@@ -62,7 +61,7 @@ public class InventarioService {
         });
     }
 
-    // ---------- Operaciones usadas por PedidoService dentro de su transacción ----------
+    // Operaciones usadas por PedidoService dentro de su transacción
 
     /** Suma los ingredientes que necesitan los pedidos (requiere recetas cargadas). */
     public List<RequerimientoIngrediente> calcularRequerimientos(Collection<Pedido> pedidos) {

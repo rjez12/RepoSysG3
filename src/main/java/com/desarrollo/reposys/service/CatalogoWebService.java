@@ -6,10 +6,6 @@ import com.desarrollo.reposys.model.Producto;
 
 import java.util.List;
 
-/**
- * Publica en Supabase los productos activos para que el formulario web los ofrezca.
- * Es synchronized: publicar al guardar un producto y en el monitor nunca se pisan.
- */
 public class CatalogoWebService {
 
     private final SupabaseApiClient supabase;
@@ -26,10 +22,8 @@ public class CatalogoWebService {
         this.vinculo = vinculo;
     }
 
-    /** Lo último que se publicó con éxito; evita reenviar el catálogo si nada cambió. */
     private List<ProductoPublico> ultimoPublicado;
 
-    /** @return cuántos productos quedaron publicados como activos */
     public synchronized int publicar() {
         vinculo.asegurar(); // nunca publicar el catálogo de una base distinta de la vinculada
         List<ProductoPublico> publicos = catalogoActual();
@@ -38,11 +32,6 @@ public class CatalogoWebService {
         return publicos.size();
     }
 
-    /**
-     * Publica sólo si el catálogo cambió desde la última publicación (lo usa el monitor).
-     *
-     * @return true si hubo que publicar
-     */
     public synchronized boolean publicarSiCambio() {
         vinculo.asegurar();
         List<ProductoPublico> publicos = catalogoActual();
@@ -63,7 +52,7 @@ public class CatalogoWebService {
     static ProductoPublico aPublico(Producto p) {
         String descripcion = p.getDescripcion() == null || p.getDescripcion().isBlank()
                 ? null : p.getDescripcion().trim();
-        // Siempre 2 decimales: 560 y 560.00 son el mismo precio al comparar catálogos
+        // Normalizar la escala del precio para comparar.
         return new ProductoPublico(p.getId(), p.getNombre().trim(), descripcion,
                 p.getPrecioVenta() == null ? null
                         : p.getPrecioVenta().setScale(2, java.math.RoundingMode.HALF_UP));

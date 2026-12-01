@@ -16,12 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Registro y ciclo de vida de pedidos.
- *
- * Flujo: registrar (PENDIENTE) → verificar → confirmar (descuenta insumos y reserva horno)
- *        → EN_PRODUCCION → LISTO → ENTREGADO.  Cancelar un pedido confirmado devuelve insumos.
- */
+/** Cancelar un pedido confirmado devuelve los insumos. */
 public class PedidoService {
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -45,10 +40,7 @@ public class PedidoService {
         });
     }
 
-    /**
-     * Actualiza cliente, entrega, notas y productos de un pedido PENDIENTE.
-     * Un pedido confirmado ya descontó insumos y reservó horno, por eso no se edita.
-     */
+    /** Solo se editan pedidos pendientes. */
     public Pedido actualizar(Pedido datos) {
         if (datos.getId() == null) {
             throw new ReglaNegocioException("El pedido aún no ha sido registrado.");
@@ -89,7 +81,6 @@ public class PedidoService {
         });
     }
 
-    /** "Pastel de chocolate", "2 × Cupcakes" o "Pastel de chocolate y 2 más", en una sola consulta. */
     private Map<Long, String> describirProductos(EntityManager em, List<Pedido> pedidos) {
         if (pedidos.isEmpty()) {
             return Map.of();
@@ -131,7 +122,7 @@ public class PedidoService {
         return JPAUtil.consulta(em -> verificar(em, cargar(em, pedidoId)));
     }
 
-    /** Confirma sólo si hay insumos y horario; si no, lanza ReglaNegocioException con el motivo. */
+    /** Requiere insumos y horario disponibles. */
     public VerificacionPedido confirmar(Long pedidoId) {
         return JPAUtil.transaccion(em -> {
             Pedido pedido = cargar(em, pedidoId);
@@ -159,7 +150,6 @@ public class PedidoService {
         });
     }
 
-    /** Acepta una de las alternativas: cambia la fecha de entrega de un pedido pendiente. */
     public void reprogramarEntrega(Long pedidoId, LocalDateTime nuevaEntrega) {
         if (nuevaEntrega == null || nuevaEntrega.isBefore(LocalDateTime.now())) {
             throw new ReglaNegocioException("La nueva fecha de entrega debe ser futura.");

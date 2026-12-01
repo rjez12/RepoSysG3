@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.OffsetDateTime;
 
-/** Fila de la tabla pedidos_en_linea de Supabase (lo que el cliente envió desde la web). */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record PedidoEnLinea(
         long id,

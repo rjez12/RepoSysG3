@@ -15,11 +15,6 @@ import javafx.scene.control.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * CRUD de ingredientes. Sirve de PLANTILLA para los demás módulos:
- * el controlador sólo lee el formulario, llama al servicio y muestra errores.
- * Ninguna regla de negocio vive aquí.
- */
 public class IngredientesController {
 
     @FXML private TableView<Ingrediente> tabla;
@@ -59,7 +54,6 @@ public class IngredientesController {
             tabla.refresh();
         }, error -> lblTasa.setText("Tipo de cambio no disponible"));
 
-        // Resalta en rojo los que están por debajo del mínimo
         tabla.setRowFactory(t -> new TableRow<>() {
             @Override
             protected void updateItem(Ingrediente i, boolean vacio) {

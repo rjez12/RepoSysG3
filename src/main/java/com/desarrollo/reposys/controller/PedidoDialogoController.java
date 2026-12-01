@@ -26,11 +26,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Diálogo modal para registrar o editar un pedido (IL1.3: caja de diálogo).
- * Valida y guarda al pulsar «Guardar»: si el servicio rechaza los datos, el diálogo
- * sigue abierto con lo escrito para que el usuario corrija.
- */
 public class PedidoDialogoController {
 
     private static final LocalTime APERTURA = LocalTime.of(7, 0);
@@ -60,11 +55,7 @@ public class PedidoDialogoController {
         spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, MAX_CANTIDAD, 1));
     }
 
-    /**
-     * Muestra el diálogo y devuelve el id del pedido guardado, o vacío si se canceló.
-     *
-     * @param existente pedido completo a editar, o null para uno nuevo
-     */
+    /** El pedido es null al crear. Cancelar devuelve un resultado vacío. */
     public static Optional<Long> mostrar(Window duenio, List<Cliente> clientes, List<Producto> productos,
                                          Pedido existente, PedidoService servicio) {
         try {
@@ -94,7 +85,7 @@ public class PedidoDialogoController {
             panel.getButtonTypes().addAll(guardar, ButtonType.CANCEL);
 
             Long[] guardado = new Long[1];
-            // Se guarda antes de cerrar; si falla, consume el evento y el diálogo queda abierto.
+            // Si falla el guardado, mantener el diálogo abierto.
             panel.lookupButton(guardar).addEventFilter(ActionEvent.ACTION, e -> {
                 try {
                     guardado[0] = c.guardar(servicio);
@@ -142,7 +133,6 @@ public class PedidoDialogoController {
             dpFecha.setValue(LocalDate.now().plusDays(1));
             cmbHora.setValue(LocalTime.of(10, 0));
         } else {
-            // Las instancias del combo son otras: se busca el cliente por id
             clientes.stream().filter(cl -> cl.getId().equals(existente.getCliente().getId()))
                     .findFirst().ifPresent(cmbCliente::setValue);
             dpFecha.setValue(existente.getFechaEntrega().toLocalDate());
@@ -153,7 +143,7 @@ public class PedidoDialogoController {
             }
             cmbHora.setValue(hora);
             txtNotas.setText(existente.getNotas());
-            // Copias: lo que se edite aquí no toca el pedido original hasta guardar
+            // Editar copias hasta guardar.
             for (DetallePedido d : existente.getDetalles()) {
                 tablaDetalles.getItems().add(new DetallePedido(null, d.getProducto(), d.getCantidad(),
                         d.getPrecioUnitario(), d.getPersonalizacion()));
@@ -206,7 +196,6 @@ public class PedidoDialogoController {
                 .map(DetallePedido::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add)));
     }
 
-    /** Arma el pedido con lo escrito y lo envía al servicio, que valida las reglas de negocio. */
     private Long guardar(PedidoService servicio) {
         try {
             dpFecha.commitValue();
