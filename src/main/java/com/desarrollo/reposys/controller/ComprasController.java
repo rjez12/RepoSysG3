@@ -10,12 +10,10 @@ import com.desarrollo.reposys.util.Tareas;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.stage.FileChooser;
 
-import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.function.Function;
 
@@ -26,6 +24,7 @@ public class ComprasController {
     @FXML private Button exportar, actualizar;
 
     private final ListaComprasService servicio = new ListaComprasService();
+    private final ReporteExportacion reportes = new ReporteExportacion();
 
     @FXML private void initialize() {
         columna(ingrediente, i -> i.ingrediente().getNombre());
@@ -68,29 +67,24 @@ public class ComprasController {
         actualizar.setDisable(false);
     }
 
-    @FXML private void exportarCsv() {
+    @FXML private void exportar() {
         if (exportar.isDisabled()) return;
-        FileChooser selector = new FileChooser();
-        selector.setTitle("Guardar lista de compras");
-        selector.setInitialFileName("lista-de-compras.csv");
-        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV (*.csv)", "*.csv"));
-        File archivo = selector.showSaveDialog(tabla.getScene().getWindow());
-        if (archivo == null) return;
-
         List<ItemCompra> lista = List.copyOf(tabla.getItems());
-        Tareas.enSegundoPlano("exportar-compras", () -> {
-            StringBuilder csv = new StringBuilder("\ufeffIngrediente,Unidad,Requerido,Existencia,Comprar,Costo C$\r\n");
-            for (ItemCompra item : lista) {
-                String nombre = item.ingrediente().getNombre();
-                if (nombre.stripLeading().matches("(?s)^[=+@-].*")) nombre = "'" + nombre;
-                csv.append('"').append(nombre.replace("\"", "\"\"")).append("\",")
-                        .append(item.ingrediente().getUnidad().getSimbolo()).append(',')
-                        .append(item.requeridoPorPedidos().toPlainString()).append(',')
-                        .append(item.existencia().toPlainString()).append(',')
-                        .append(item.cantidadAComprar().toPlainString()).append(',')
-                        .append(item.costoEstimado().setScale(2, RoundingMode.HALF_UP).toPlainString()).append("\r\n");
-            }
-            return Files.writeString(archivo.toPath(), csv);
-        }, guardado -> {}, Alertas::error);
+        reportes.compras(tabla.getScene().getWindow(), () -> generarCsv(lista));
+    }
+
+    private static byte[] generarCsv(List<ItemCompra> lista) {
+        StringBuilder csv = new StringBuilder("\ufeffIngrediente,Unidad,Requerido,Existencia,Comprar,Costo C$\r\n");
+        for (ItemCompra item : lista) {
+            String nombre = item.ingrediente().getNombre();
+            if (nombre.stripLeading().matches("(?s)^[=+@-].*")) nombre = "'" + nombre;
+            csv.append('"').append(nombre.replace("\"", "\"\"")).append("\",")
+                    .append(item.ingrediente().getUnidad().getSimbolo()).append(',')
+                    .append(item.requeridoPorPedidos().toPlainString()).append(',')
+                    .append(item.existencia().toPlainString()).append(',')
+                    .append(item.cantidadAComprar().toPlainString()).append(',')
+                    .append(item.costoEstimado().setScale(2, RoundingMode.HALF_UP).toPlainString()).append("\r\n");
+        }
+        return csv.toString().getBytes(StandardCharsets.UTF_8);
     }
 }

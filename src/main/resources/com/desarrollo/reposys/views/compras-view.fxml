@@ -8,10 +8,10 @@
     <Label text="Lista de compras" styleClass="titulo"/>
     <HBox spacing="10" styleClass="barra-acciones">
         <Button fx:id="actualizar" onAction="#refrescar" text="Actualizar"/>
-        <Button fx:id="exportar" onAction="#exportarCsv" text="Exportar CSV"/>
+        <Button fx:id="exportar" onAction="#exportar" text="Exportar…"/>
     </HBox>
     <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
-        <contextMenu><ContextMenu><items><MenuItem text="Exportar CSV" onAction="#exportarCsv"/></items></ContextMenu></contextMenu>
+        <contextMenu><ContextMenu><items><MenuItem text="Exportar…" onAction="#exportar"/></items></ContextMenu></contextMenu>
         <placeholder><Label text="No hay compras pendientes."/></placeholder>
         <columns>
             <TableColumn fx:id="ingrediente" text="Ingrediente" prefWidth="210"/>
