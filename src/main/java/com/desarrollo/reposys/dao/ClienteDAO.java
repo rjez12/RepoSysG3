@@ -33,6 +33,16 @@ public class ClienteDAO extends GenericDAO<Cliente, Long> {
                 .findFirst();
     }
 
+    public void completarDireccion(EntityManager em, Long id, String direccion) {
+        em.createQuery("""
+                        UPDATE Cliente c SET c.direccion = :direccion
+                        WHERE c.id = :id AND (c.direccion IS NULL OR TRIM(c.direccion) = '')
+                        """)
+                .setParameter("id", id)
+                .setParameter("direccion", direccion)
+                .executeUpdate();
+    }
+
     public List<Cliente> listarOrdenados(EntityManager em) {
         return em.createQuery("SELECT c FROM Cliente c ORDER BY c.nombre", Cliente.class).getResultList();
     }

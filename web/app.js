@@ -56,7 +56,7 @@
         $("form-consulta").addEventListener("submit", consultar);
         $("otro").addEventListener("click", nuevoPedido);
         $("copiar").addEventListener("click", copiarCodigo);
-        ["nombre", "telefono", "correo", "cantidad"].forEach(id =>
+        ["nombre", "telefono", "correo", "direccion", "cantidad"].forEach(id =>
             $(id).addEventListener("input", () => limpiarError(id)));
 
         const ultimo = leerUltimoCodigo();
@@ -201,6 +201,10 @@
         if (correo && !CORREO.test(correo)) {
             error("correo", "Revise el correo o déjelo en blanco.");
         }
+        const direccion = $("direccion").value.trim();
+        if (!direccion || direccion.length > 200) {
+            error("direccion", "Escriba su dirección (máximo 200 caracteres).");
+        }
         return ok;
     }
 
@@ -229,6 +233,7 @@
             nombre_cliente: $("nombre").value.trim(),
             telefono: $("telefono").value.trim(),
             correo: $("correo").value.trim() || null,
+            direccion: $("direccion").value.trim(),
             producto: p.nombre,
             cantidad: parseInt($("cantidad").value, 10),
             personalizacion: $("personalizacion").value.trim() || null,
@@ -278,6 +283,9 @@
         }
         if (m.includes("correo")) {
             return "Revise el correo electrónico.";
+        }
+        if (m.includes("ck_pedido_web_direccion")) {
+            return "Revise la dirección. Debe tener entre 1 y 200 caracteres.";
         }
         return "No pudimos registrar su pedido. Revise los datos e inténtelo de nuevo.";
     }

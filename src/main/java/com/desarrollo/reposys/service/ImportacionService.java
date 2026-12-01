@@ -159,11 +159,20 @@ public class ImportacionService {
 
     /** El cliente se reconoce por su teléfono; si es nuevo se registra con los datos del formulario. */
     private Cliente clienteDe(PedidoEnLinea web) {
-        Optional<Cliente> existente = JPAUtil.consulta(em -> clienteDAO.buscarPorTelefono(em, web.telefono()));
-        if (existente.isPresent()) {
-            return existente.get();
+        String direccion = vacioANulo(web.direccion());
+        Cliente existente = JPAUtil.transaccion(em -> {
+            Cliente cliente = clienteDAO.buscarPorTelefono(em, web.telefono()).orElse(null);
+            if (cliente != null && direccion != null) {
+                clienteDAO.completarDireccion(em, cliente.getId(), direccion);
+                em.refresh(cliente);
+            }
+            return cliente;
+        });
+        if (existente != null) {
+            return existente;
         }
         Cliente nuevo = new Cliente(web.nombreCliente(), web.telefono());
+        nuevo.setDireccion(direccion);
         nuevo.setNotas(web.correo() == null ? "Registrado desde la web"
                 : "Registrado desde la web · " + web.correo());
         return clienteService.guardar(nuevo);
@@ -178,6 +187,10 @@ public class ImportacionService {
         StringBuilder notas = new StringBuilder("Pedido web ").append(web.codigo());
         if (web.correo() != null && !web.correo().isBlank()) {
             notas.append(" · ").append(web.correo());
+        }
+        String direccion = vacioANulo(web.direccion());
+        if (direccion != null) {
+            notas.append("\nDirección indicada: ").append(direccion);
         }
         if (web.notas() != null && !web.notas().isBlank()) {
             notas.append("\n").append(web.notas().trim());
