@@ -4,6 +4,7 @@ import com.desarrollo.reposys.api.SupabaseApiClient;
 import com.desarrollo.reposys.service.CatalogoWebService;
 import com.desarrollo.reposys.service.ImportacionService;
 import com.desarrollo.reposys.service.MonitorNube;
+import com.desarrollo.reposys.service.VinculoNube;
 import com.desarrollo.reposys.util.Config;
 
 /**
@@ -29,9 +30,19 @@ final class ServiciosNube {
     }
 
     /** Se crea la primera vez que se usa; si falta configuración lanza SupabaseException. */
+    private static VinculoNube vinculo;
+
+    /** Un solo candado de vínculo: se comprueba una vez y lo comparten importación y catálogo. */
+    private static synchronized VinculoNube vinculo() {
+        if (vinculo == null) {
+            vinculo = new VinculoNube(cliente());
+        }
+        return vinculo;
+    }
+
     static synchronized ImportacionService importacion() {
         if (importacion == null) {
-            importacion = new ImportacionService(cliente());
+            importacion = new ImportacionService(cliente(), vinculo());
         }
         return importacion;
     }
@@ -61,7 +72,7 @@ final class ServiciosNube {
 
     static synchronized CatalogoWebService catalogo() {
         if (catalogo == null) {
-            catalogo = new CatalogoWebService(cliente());
+            catalogo = new CatalogoWebService(cliente(), vinculo());
         }
         return catalogo;
     }

@@ -15,8 +15,15 @@ public class CatalogoWebService {
     private final SupabaseApiClient supabase;
     private final ProductoService productoService = new ProductoService();
 
+    private final VinculoNube vinculo;
+
     public CatalogoWebService(SupabaseApiClient supabase) {
+        this(supabase, new VinculoNube(supabase));
+    }
+
+    public CatalogoWebService(SupabaseApiClient supabase, VinculoNube vinculo) {
         this.supabase = supabase;
+        this.vinculo = vinculo;
     }
 
     /** Lo último que se publicó con éxito; evita reenviar el catálogo si nada cambió. */
@@ -24,6 +31,7 @@ public class CatalogoWebService {
 
     /** @return cuántos productos quedaron publicados como activos */
     public synchronized int publicar() {
+        vinculo.asegurar(); // nunca publicar el catálogo de una base distinta de la vinculada
         List<ProductoPublico> publicos = catalogoActual();
         supabase.publicarCatalogo(publicos);
         ultimoPublicado = publicos;
@@ -36,6 +44,7 @@ public class CatalogoWebService {
      * @return true si hubo que publicar
      */
     public synchronized boolean publicarSiCambio() {
+        vinculo.asegurar();
         List<ProductoPublico> publicos = catalogoActual();
         if (publicos.equals(ultimoPublicado)) {
             return false;

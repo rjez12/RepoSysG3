@@ -118,6 +118,9 @@ public class MainController {
         }
         if (ciclo.exitoso()) {
             mostrarNube("Sincronizado " + HORA.format(ciclo.momento()), "nube-activa");
+        } else if (ciclo.error().contains("vinculado a otra base")) {
+            mostrarNube("Nube vinculada a otra base: sin sincronizar", "nube-error");
+            lblNube.setTooltip(new Tooltip(ciclo.error()));
         } else {
             mostrarNube("Sin conexión · reintenta cada " + ServiciosNube.monitor().intervaloSegundos() + " s",
                     "nube-error");

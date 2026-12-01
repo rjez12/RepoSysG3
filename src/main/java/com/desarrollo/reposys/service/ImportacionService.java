@@ -53,8 +53,15 @@ public class ImportacionService {
     private final ClienteDAO clienteDAO = new ClienteDAO();
     private final PedidoDAO pedidoDAO = new PedidoDAO();
 
+    private final VinculoNube vinculo;
+
     public ImportacionService(SupabaseApiClient supabase) {
+        this(supabase, new VinculoNube(supabase));
+    }
+
+    public ImportacionService(SupabaseApiClient supabase, VinculoNube vinculo) {
         this.supabase = supabase;
+        this.vinculo = vinculo;
     }
 
     /**
@@ -66,6 +73,7 @@ public class ImportacionService {
         List<PedidoRechazado> rechazados = new ArrayList<>();
         List<String> errores = new ArrayList<>();
 
+        vinculo.asegurar(); // nunca importar a una base distinta de la vinculada
         List<PedidoEnLinea> recibidos = supabase.listarRecibidos();
         if (recibidos.isEmpty()) {
             return new Resultado(importados, rechazados, errores);
@@ -119,6 +127,7 @@ public class ImportacionService {
      * No hace nada si el pedido se registró en el mostrador.
      */
     public void sincronizarEstado(Long pedidoLocalId) {
+        vinculo.asegurar();
         Optional<Pedido> pedido = JPAUtil.consulta(em -> pedidoDAO.buscarPorId(em, pedidoLocalId));
         pedido.filter(p -> p.getCodigoWeb() != null)
                 .ifPresent(p -> supabase.actualizarEstado(pedidoLocalId, estadoWeb(p.getEstado())));
@@ -131,6 +140,7 @@ public class ImportacionService {
      * @return cuántos pedidos se corrigieron
      */
     public synchronized int conciliarEstados() {
+        vinculo.asegurar();
         java.util.Map<Long, String> enLaWeb = supabase.estadosWebAbiertos();
         java.util.Map<Long, EstadoPedido> locales = JPAUtil.consulta(em ->
                 pedidoDAO.estadosPorIds(em, enLaWeb.keySet()));
