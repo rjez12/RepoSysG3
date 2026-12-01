@@ -151,6 +151,11 @@ public class PedidosController {
         abrirDialogo(seleccionado.id());
     }
 
+    /** Lo llama la ventana principal cuando el monitor trae pedidos web nuevos. */
+    void recargar() {
+        actualizar();
+    }
+
     @FXML
     private void actualizar() {
         cargar(seleccionado != null ? seleccionado.id() : null);
