@@ -19,6 +19,10 @@ const NEGOCIO = Deno.env.get("NEGOCIO_NOMBRE") ?? "RepoSys Repostería";
 const proveedor = elegirProveedor((n) => Deno.env.get(n));
 
 // Gmail: Supabase bloquea los puertos 25 y 587 en las Edge Functions; 465 (SSL) sí funciona.
+// Al arrancar, deja constancia del proveedor elegido (sin mostrar credenciales)
+console.log(`notificar-listo: proveedor de correo = ${proveedor.tipo}` +
+  (proveedor.tipo === "gmail" ? ` (${proveedor.usuario})` : ""));
+
 const transporteGmail = proveedor.tipo === "gmail"
   ? nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -28,7 +32,18 @@ const transporteGmail = proveedor.tipo === "gmail"
   })
   : null;
 
+/** Envía y, si falla, deja el motivo en los Logs de la función (la respuesta HTTP no se ve ahí). */
 async function enviar(correo: Correo): Promise<void> {
+  try {
+    await enviarCon(correo);
+    console.log(`Correo enviado por ${proveedor.tipo} a ${correo.para}: ${correo.asunto}`);
+  } catch (e) {
+    console.error(`No se pudo enviar por ${proveedor.tipo} a ${correo.para}: ${e instanceof Error ? e.message : e}`);
+    throw e;
+  }
+}
+
+async function enviarCon(correo: Correo): Promise<void> {
   switch (proveedor.tipo) {
     case "gmail": {
       // Gmail sólo permite enviar como la cuenta autenticada; el nombre visible sí se elige
