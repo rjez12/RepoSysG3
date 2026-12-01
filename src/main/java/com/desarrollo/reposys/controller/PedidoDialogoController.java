@@ -15,6 +15,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.stage.Screen;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
@@ -34,6 +35,7 @@ public class PedidoDialogoController {
 
     private static final LocalTime APERTURA = LocalTime.of(7, 0);
     private static final LocalTime CIERRE = LocalTime.of(18, 0);
+    private static final int MAX_CANTIDAD = 500;
 
     @FXML private ComboBox<Cliente> cmbCliente;
     @FXML private DatePicker dpFecha;
@@ -53,6 +55,11 @@ public class PedidoDialogoController {
 
     private Pedido existente;
 
+    @FXML
+    private void initialize() {
+        spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, MAX_CANTIDAD, 1));
+    }
+
     /**
      * Muestra el diálogo y devuelve el id del pedido guardado, o vacío si se canceló.
      *
@@ -68,11 +75,21 @@ public class PedidoDialogoController {
 
             Dialog<Long> dialogo = new Dialog<>();
             dialogo.initOwner(duenio);
+            dialogo.setResizable(true);
             dialogo.setTitle(existente == null ? "Nuevo pedido" : "Editar pedido");
             dialogo.setHeaderText(existente == null ? "Nuevo pedido" : "Editar pedido #" + existente.getId());
             DialogPane panel = dialogo.getDialogPane();
             panel.getStylesheets().add(ReposysApplication.class.getResource("css/estilos.css").toExternalForm());
-            panel.setContent(contenido);
+            Screen pantalla = Screen.getScreensForRectangle(duenio.getX(), duenio.getY(),
+                            duenio.getWidth(), duenio.getHeight()).stream()
+                    .findFirst().orElse(Screen.getPrimary());
+            ScrollPane formulario = new ScrollPane(contenido);
+            formulario.getStyleClass().add("formulario-scroll");
+            formulario.setFitToWidth(true);
+            formulario.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+            formulario.setPrefViewportWidth(Math.min(660, pantalla.getVisualBounds().getWidth() - 80));
+            formulario.setPrefViewportHeight(Math.min(580, pantalla.getVisualBounds().getHeight() - 166));
+            panel.setContent(formulario);
             ButtonType guardar = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE);
             panel.getButtonTypes().addAll(guardar, ButtonType.CANCEL);
 
@@ -152,13 +169,24 @@ public class PedidoDialogoController {
             Alertas.advertencia("Seleccione un producto.");
             return;
         }
-        spCantidad.increment(0); // confirma lo escrito a mano en el spinner
+        int cantidad;
+        try {
+            cantidad = Integer.parseInt(spCantidad.getEditor().getText().strip());
+        } catch (NumberFormatException e) {
+            cantidad = 0;
+        }
+        if (cantidad < 1 || cantidad > MAX_CANTIDAD) {
+            Alertas.advertencia("Ingrese una cantidad entera entre 1 y " + MAX_CANTIDAD + ".");
+            spCantidad.getEditor().requestFocus();
+            return;
+        }
         String personalizacion = txtPersonalizacion.getText() == null || txtPersonalizacion.getText().isBlank()
                 ? null : txtPersonalizacion.getText().trim();
-        tablaDetalles.getItems().add(new DetallePedido(null, producto, spCantidad.getValue(),
+        tablaDetalles.getItems().add(new DetallePedido(null, producto, cantidad,
                 producto.getPrecioVenta(), personalizacion));
         cmbProducto.setValue(null);
         spCantidad.getValueFactory().setValue(1);
+        spCantidad.getEditor().setText("1");
         txtPersonalizacion.clear();
         actualizarTotal();
         cmbProducto.requestFocus();
@@ -180,6 +208,11 @@ public class PedidoDialogoController {
 
     /** Arma el pedido con lo escrito y lo envía al servicio, que valida las reglas de negocio. */
     private Long guardar(PedidoService servicio) {
+        try {
+            dpFecha.commitValue();
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new ReglaNegocioException("Escriba una fecha de entrega válida o selecciónela en el calendario.");
+        }
         if (dpFecha.getValue() == null || cmbHora.getValue() == null) {
             throw new ReglaNegocioException("Indique la fecha y la hora de entrega.");
         }

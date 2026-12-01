@@ -18,6 +18,8 @@ public class ClientesController {
     @FXML private TextField txtTelefono;
     @FXML private TextField txtDireccion;
     @FXML private TextArea txtNotas;
+    @FXML private Label tituloFormulario;
+    @FXML private Button btnEliminar;
 
     private final ClienteService servicio = new ClienteService();
     private Cliente seleccionado;
@@ -27,7 +29,9 @@ public class ClientesController {
         colNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombre()));
         colTelefono.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTelefono()));
         colDireccion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDireccion()));
-        tabla.getSelectionModel().selectedItemProperty().addListener((o, a, n) -> mostrar(n));
+        tabla.getSelectionModel().selectedItemProperty().addListener((o, a, n) -> {
+            if (n != null) mostrar(n);
+        });
         txtBuscar.textProperty().addListener((o, a, n) -> refrescar());
         limpiar();
         refrescar();
@@ -68,18 +72,26 @@ public class ClientesController {
     }
 
     @FXML
+    private void nuevo() {
+        limpiar();
+        txtNombre.requestFocus();
+    }
+
     private void limpiar() {
         seleccionado = null;
-        if (tabla != null) tabla.getSelectionModel().clearSelection();
-        if (txtNombre != null) txtNombre.clear();
-        if (txtTelefono != null) txtTelefono.clear();
-        if (txtDireccion != null) txtDireccion.clear();
-        if (txtNotas != null) txtNotas.clear();
+        tituloFormulario.setText("Nuevo cliente");
+        btnEliminar.setDisable(true);
+        tabla.getSelectionModel().clearSelection();
+        txtNombre.clear();
+        txtTelefono.clear();
+        txtDireccion.clear();
+        txtNotas.clear();
     }
 
     private void mostrar(Cliente cliente) {
-        if (cliente == null) return;
         seleccionado = cliente;
+        tituloFormulario.setText("Editar cliente");
+        btnEliminar.setDisable(false);
         txtNombre.setText(cliente.getNombre());
         txtTelefono.setText(cliente.getTelefono());
         txtDireccion.setText(cliente.getDireccion());
