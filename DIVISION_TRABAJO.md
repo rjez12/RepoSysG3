@@ -99,7 +99,7 @@ para registrar pedidos.
 pantalla **Productos y recetas**, después de guardar, desactivar o cambiar el precio de un producto,
 llamar a `ServiciosNube.publicarCatalogoEnSegundoPlano()` para que la web quede al día al instante.
 
-**Migraciones:** V1–V3 ya existen. La siguiente migración que cree cualquiera de los dos es `V4__...`;
+**Migraciones:** V1–V4 ya existen. La siguiente migración que cree cualquiera de los dos es `V5__...`;
 avisen al otro antes de subirla para no repetir número.
 
 ### Orden sugerido
@@ -111,6 +111,35 @@ avisen al otro antes de subirla para no repetir número.
 ---
 
 ## 4. Configuración de base de datos para cada integrante
+
+### Opción A (recomendada para el equipo): base central en Supabase
+Los dos se conectan a la misma base y ven los mismos datos al instante. Las tablas del negocio
+viven en el esquema **`reposys`**, que Supabase no publica en su API (el formulario web sólo ve
+`pedidos_en_linea` y `catalogo_publico`, en `public`).
+
+1. En Supabase: **Connect** → pestaña **Connection String** → tipo **JDBC** → método
+   **Session pooler** (funciona con IPv4; la conexión directa sólo acepta IPv6 en el plan gratis).
+2. De esa cadena se toman tres datos para las variables de entorno (en la configuración de
+   ejecución de IntelliJ):
+
+   | Variable | Valor |
+   |---|---|
+   | `REPOSYS_DB_URL` | `jdbc:postgresql://aws-0-XX.pooler.supabase.com:5432/postgres?sslmode=require` (el host que muestre Supabase, sin `user` ni `password`) |
+   | `REPOSYS_DB_USER` | `postgres.<referencia-del-proyecto>` (tal como aparece en la cadena) |
+   | `REPOSYS_DB_PASSWORD` | La contraseña de la base que se definió al crear el proyecto (Project Settings → Database → Reset si se olvidó) |
+   | `REPOSYS_DB_SCHEMA` | `reposys` (**obligatorio**: la app se niega a usar `public` en Supabase) |
+
+3. El primero que abra la app crea las tablas (Flyway). Los datos de prueba se cargan una sola
+   vez desde el **SQL Editor** de Supabase con `docs/base-de-datos/02_datos_prueba.sql`.
+4. Con una base central, **los dos pueden dejar configuradas las variables `REPOSYS_SUPABASE_*`**:
+   comparten catálogo y pedidos sin pisarse.
+
+> **Regla:** un proyecto de Supabase = una sola base del negocio. Nunca conecte las variables
+> `REPOSYS_SUPABASE_*` mientras usa una base local distinta de la del resto del equipo: publicaría
+> otro catálogo e importaría pedidos web a una base que nadie más ve.
+
+### Opción B: base local (para trabajar sin internet)
+Sin `REPOSYS_DB_SCHEMA` (usa `public`) y **sin** las variables `REPOSYS_SUPABASE_*`.
 
 1. Crear la base de datos en PostgreSQL (pgAdmin o psql):
    ```sql
