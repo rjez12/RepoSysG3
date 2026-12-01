@@ -181,6 +181,7 @@ public class PedidosController {
                 ok -> {
                     ocupado(false);
                     cargar(id, true);
+                    ServiciosNube.sincronizarEstadoEnSegundoPlano(id);
                 },
                 error -> {
                     ocupado(false);
@@ -201,6 +202,7 @@ public class PedidosController {
                     ocupado(false);
                     if (VerificacionDialogoController.mostrar(raiz.getScene().getWindow(), v, pedidoService)) {
                         cargar(id, true);
+                        ServiciosNube.sincronizarEstadoEnSegundoPlano(id);
                     }
                 },
                 error -> {

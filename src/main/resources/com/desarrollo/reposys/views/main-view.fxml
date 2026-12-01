@@ -27,6 +27,9 @@
                         <MenuItem text="Nuevo pedido…" onAction="#nuevoPedido">
                             <accelerator><KeyCodeCombination alt="UP" code="N" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
                         </MenuItem>
+                        <MenuItem text="Importar pedidos web" onAction="#importarPedidosWeb">
+                            <accelerator><KeyCodeCombination alt="UP" code="I" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
+                        </MenuItem>
                         <SeparatorMenuItem/>
                         <MenuItem text="Salir" onAction="#salir">
                             <accelerator><KeyCodeCombination alt="UP" code="Q" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
