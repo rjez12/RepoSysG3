@@ -43,6 +43,10 @@ public class Pedido {
     @Column(columnDefinition = "TEXT")
     private String notas;
 
+    /** Código del pedido enviado desde la web (Supabase); null si se registró en el mostrador. */
+    @Column(name = "codigo_web", length = 8, unique = true)
+    private String codigoWeb;
+
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DetallePedido> detalles = new ArrayList<>();
 
@@ -92,6 +96,8 @@ public class Pedido {
     public void setEstado(EstadoPedido estado) { this.estado = estado; }
     public String getNotas() { return notas; }
     public void setNotas(String notas) { this.notas = notas; }
+    public String getCodigoWeb() { return codigoWeb; }
+    public void setCodigoWeb(String codigoWeb) { this.codigoWeb = codigoWeb; }
     public List<DetallePedido> getDetalles() { return detalles; }
     public void setDetalles(List<DetallePedido> detalles) { this.detalles = detalles; }
     public List<Pago> getPagos() { return pagos; }

@@ -28,6 +28,8 @@ public final class Config {
             case "supabase.anon.key" -> "REPOSYS_SUPABASE_ANON_KEY";
             case "supabase.productos.bucket" -> "REPOSYS_SUPABASE_PRODUCTOS_BUCKET";
             case "supabase.access.token" -> "REPOSYS_SUPABASE_ACCESS_TOKEN";
+            case "supabase.email" -> "REPOSYS_SUPABASE_EMAIL";
+            case "supabase.password" -> "REPOSYS_SUPABASE_PASSWORD";
             default -> null;
         };
         if (variable != null) {
