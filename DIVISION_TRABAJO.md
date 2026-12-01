@@ -102,23 +102,24 @@ para registrar pedidos.
 
 ---
 
-## 4. Configuración para cada integrante
+## 4. Configuración de base de datos para cada integrante
 
 1. Crear la base de datos en PostgreSQL (pgAdmin o psql):
    ```sql
    CREATE DATABASE reposys;
    ```
-   Las tablas se crean solas al ejecutar (`hibernate.hbm2ddl.auto=update`).
-2. Si tu usuario/contraseña de PostgreSQL no es `postgres`/`postgres`, **no edites
-   persistence.xml** (así no se pisan entre ustedes). Define variables de entorno:
+2. Como administrador, ejecutar `docs/base-de-datos/01_crear_rol.sql` y establecer las contraseñas de forma interactiva con `\password`. Usa `reposys_migrator` para aplicar migraciones y `reposys_app` para conectar la aplicación.
+3. Define las variables de entorno (no hay credenciales por defecto y no edites `persistence.xml`):
    ```powershell
-   setx REPOSYS_DB_PASSWORD "tu_contraseña"
-   setx REPOSYS_DB_USER "postgres"
+   setx REPOSYS_DB_PASSWORD "contraseña-configurada-localmente"
+   setx REPOSYS_DB_USER "reposys_app"
    setx REPOSYS_DB_URL "jdbc:postgresql://localhost:5432/reposys"
    ```
-   Cierra y vuelve a abrir IntelliJ para que las tome.
-3. Ejecutar: `mvnw clean javafx:run` (o la tarea Maven `javafx:run` en IntelliJ).
-4. Pruebas: `mvnw test`.
+   Cierra y vuelve a abrir IntelliJ para que las tome. Para el primer arranque y cada actualización, configura `REPOSYS_DB_USER=reposys_migrator`, porque Flyway usa la misma conexión JPA. En operación diaria utiliza `reposys_app`.
+4. Ejecutar: `mvnw clean javafx:run`. Flyway migra al arrancar y Hibernate valida el esquema.
+5. Datos de desarrollo opcionales: ejecutar manualmente `docs/base-de-datos/02_datos_prueba.sql`.
+6. Respaldos y restauraciones: consultar `docs/base-de-datos/README.md` y los scripts PowerShell de esa carpeta.
+7. Pruebas: `mvnw test`.
 
 ## 5. Trabajo con Git
 - Rama `main` siempre debe compilar.
