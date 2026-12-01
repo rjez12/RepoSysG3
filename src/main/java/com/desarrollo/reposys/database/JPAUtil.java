@@ -40,8 +40,13 @@ public final class JPAUtil {
             if (user == null || user.isBlank()) {
                 throw new IllegalStateException("Falta REPOSYS_DB_USER. Configure el usuario de PostgreSQL en las variables de entorno.");
             }
+            String esquema = esquemaPara(url, System.getenv("REPOSYS_DB_SCHEMA"));
+            config.put("hibernate.default_schema", esquema);
             Flyway.configure(JPAUtil.class.getClassLoader())
                     .dataSource(url, user, password)
+                    // Flyway crea el esquema si no existe y guarda en él su historial
+                    .schemas(esquema)
+                    .defaultSchema(esquema)
                     // La carpeta lleva guion a propósito: así no es un "paquete" del módulo y
                     // el sistema de módulos de Java no le oculta los archivos .sql a Flyway.
                     .locations("classpath:db/migraciones-sql")
@@ -58,6 +63,26 @@ public final class JPAUtil {
             }
         }
         return emf;
+    }
+
+    /**
+     * Esquema donde viven las tablas del negocio (REPOSYS_DB_SCHEMA; "public" si no se indica).
+     *
+     * <p>En Supabase NUNCA puede ser "public": Supabase publica ese esquema en su API REST y,
+     * con la clave anon que va en el formulario web, cualquiera podría leer clientes y pagos.
+     * Por eso, si la URL apunta a Supabase, se exige un esquema propio (p. ej. "reposys").</p>
+     */
+    static String esquemaPara(String url, String variable) {
+        String esquema = variable == null || variable.isBlank() ? "public" : variable.trim().toLowerCase();
+        if (!esquema.matches("[a-z_][a-z0-9_]{0,62}")) {
+            throw new IllegalStateException("REPOSYS_DB_SCHEMA no es un nombre de esquema válido: " + variable);
+        }
+        if ("public".equals(esquema) && url != null && url.toLowerCase().contains("supabase.")) {
+            throw new IllegalStateException("La base está en Supabase: defina REPOSYS_DB_SCHEMA=reposys. "
+                    + "El esquema public de Supabase es visible desde su API pública y expondría "
+                    + "los datos de clientes y pagos.");
+        }
+        return esquema;
     }
 
     /** Permite que cada integrante use su propia contraseña sin editar persistence.xml. */

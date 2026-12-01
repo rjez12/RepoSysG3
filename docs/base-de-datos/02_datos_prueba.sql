@@ -1,4 +1,7 @@
--- Datos ilustrativos solo para desarrollo. Ejecutar después de V1/V2.
+-- Datos ilustrativos solo para desarrollo. Ejecutar después de abrir la app una vez (Flyway).
+-- Base central en Supabase: deje la línea siguiente (las tablas viven en el esquema reposys).
+-- Base local en el esquema public: no hace daño, reposys no existe y se usa public.
+SET search_path TO reposys, public;
 -- Mismos nombres que crea la aplicación al arrancar (RecursoService), para no duplicar hornos.
 INSERT INTO recursos(nombre,tipo) VALUES
  ('Horno 1','HORNO'),('Horno 2','HORNO'),('Mesa de trabajo','MESA_TRABAJO')

@@ -130,6 +130,33 @@ public class SupabaseApiClient {
         return estados;
     }
 
+    // ------------------------------------------------------------------ Vínculo con la base
+
+    /** Código de la base con la que está vinculado este proyecto, o vacío si aún no hay. */
+    public java.util.Optional<String> baseVinculada() {
+        HttpRequest req = autenticada("/rest/v1/vinculo_base?select=base_id").GET().build();
+        JsonNode filas = leer(enviar(req, 200), JsonNode.class);
+        return filas.size() == 0 ? java.util.Optional.empty()
+                : java.util.Optional.of(filas.get(0).path("base_id").asText());
+    }
+
+    /**
+     * Reclama el vínculo para esta base. Si otra la reclamó en el mismo instante
+     * (conflicto 409), no falla: quien llama vuelve a leer y compara.
+     */
+    public void vincularBase(String baseId) {
+        HttpRequest req = autenticada("/rest/v1/vinculo_base")
+                .header("Content-Type", "application/json")
+                .header("Prefer", "return=minimal")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        json.createObjectNode().put("base_id", baseId).toString()))
+                .build();
+        HttpResponse<String> resp = enviarSinValidar(req);
+        if (resp.statusCode() != 409) {
+            validar(resp, 201);
+        }
+    }
+
     // ------------------------------------------------------------------ Catálogo
 
     /**

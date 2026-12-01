@@ -34,6 +34,7 @@ class ImportacionIntegracionTest {
 
     private static HttpServer supabaseFalso;
     private static final List<String> patches = new CopyOnWriteArrayList<>();
+    private static volatile String baseVinculada;
     private static String codigoValido;
     private static String codigoRechazado;
 
@@ -65,6 +66,16 @@ class ImportacionIntegracionTest {
         supabaseFalso = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         supabaseFalso.createContext("/auth/v1/token", ex -> responder(ex, 200,
                 "{\"access_token\":\"t\",\"expires_in\":3600}"));
+        // Vínculo: vacío al principio; la importación lo reclama con el código de la base real
+        supabaseFalso.createContext("/rest/v1/vinculo_base", ex -> {
+            String cuerpo = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            if ("POST".equals(ex.getRequestMethod())) {
+                baseVinculada = cuerpo.replaceAll(".*\"base_id\":\"([^\"]+)\".*", "$1");
+                responder(ex, 201, "");
+            } else {
+                responder(ex, 200, baseVinculada == null ? "[]" : "[{\"base_id\":\"" + baseVinculada + "\"}]");
+            }
+        });
         supabaseFalso.createContext("/rest/v1/pedidos_en_linea", ex -> {
             String cuerpo = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             if ("GET".equals(ex.getRequestMethod())) {
@@ -110,6 +121,29 @@ class ImportacionIntegracionTest {
                         "SELECT COUNT(p) FROM Pedido p WHERE p.codigoWeb = :c", Long.class)
                 .setParameter("c", codigoValido).getSingleResult());
         assertEquals(1, copias);
+
+        // El vínculo quedó con el código real de esta base (tabla instalacion, V5)
+        String codigoLocal = JPAUtil.consulta(em -> em.createNativeQuery(
+                "SELECT CAST(id AS TEXT) FROM {h-schema}instalacion").getSingleResult().toString());
+        assertEquals(codigoLocal, baseVinculada);
+    }
+
+    @Test
+    void otraBaseNoPuedeImportarNiPublicar() {
+        String vinculoReal = baseVinculada;
+        baseVinculada = "00000000-0000-4000-8000-000000000000"; // simula que la nube es de otra base
+        try {
+            SupabaseApiClient cliente = new SupabaseApiClient(
+                    "http://127.0.0.1:" + supabaseFalso.getAddress().getPort(), "anon", "p@x.test", "x");
+            int patchesAntes = patches.size();
+            assertThrows(com.desarrollo.reposys.api.SupabaseException.class,
+                    () -> new ImportacionService(cliente).importarRecibidos());
+            assertThrows(com.desarrollo.reposys.api.SupabaseException.class,
+                    () -> new CatalogoWebService(cliente).publicar());
+            assertEquals(patchesAntes, patches.size(), "No debe tocar ningún pedido web");
+        } finally {
+            baseVinculada = vinculoReal;
+        }
     }
 
     private static String fila(long id, String codigo, String producto, String telefono, String entrega) {
