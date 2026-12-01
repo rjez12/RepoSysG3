@@ -50,6 +50,17 @@ public class PedidoDAO extends GenericDAO<Pedido, Long> {
                 .findFirst();
     }
 
+    /** Estado local de varios pedidos a la vez (id → estado). */
+    public java.util.Map<Long, EstadoPedido> estadosPorIds(EntityManager em, Collection<Long> ids) {
+        if (ids.isEmpty()) {
+            return java.util.Map.of();
+        }
+        return em.createQuery("SELECT p.id, p.estado FROM Pedido p WHERE p.id IN :ids", Object[].class)
+                .setParameter("ids", ids)
+                .getResultStream()
+                .collect(Collectors.toMap(f -> (Long) f[0], f -> (EstadoPedido) f[1]));
+    }
+
     public List<Pedido> listarPorEstados(EntityManager em, Collection<EstadoPedido> estados) {
         return em.createQuery("""
                         SELECT p FROM Pedido p

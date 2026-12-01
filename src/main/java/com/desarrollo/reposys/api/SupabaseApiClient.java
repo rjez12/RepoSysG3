@@ -115,6 +115,21 @@ public class SupabaseApiClient {
         enviar(req, 204);
     }
 
+    /**
+     * Estado que la web muestra de cada pedido ya importado y todavía abierto,
+     * como mapa número local → estado. Sirve para corregir diferencias.
+     */
+    public java.util.Map<Long, String> estadosWebAbiertos() {
+        HttpRequest req = autenticada(TABLA + "?select=pedido_local_id,estado"
+                + "&pedido_local_id=not.is.null&estado=not.in.(ENTREGADO,CANCELADO,RECHAZADO)")
+                .GET().build();
+        java.util.Map<Long, String> estados = new java.util.HashMap<>();
+        for (JsonNode fila : leer(enviar(req, 200), JsonNode.class)) {
+            estados.put(fila.path("pedido_local_id").asLong(), fila.path("estado").asText());
+        }
+        return estados;
+    }
+
     // ------------------------------------------------------------------ Catálogo
 
     /**
