@@ -19,6 +19,7 @@ Cliente (web/)  ──INSERT──▶  pedidos_en_linea  ◀──importa / actu
 | `migraciones/001_pedidos_en_linea.sql` | Pedidos web con RLS: el público sólo inserta |
 | `migraciones/002_catalogo_publico.sql` | Catálogo publicado por la app y validación del producto |
 | `migraciones/003_notificacion_listo.sql` | Columna para no repetir el correo de "listo" |
+| `migraciones/004_vinculo_base.sql` | Vínculo con una sola base del negocio (impide que dos bases se mezclen) |
 
 Todos son idempotentes: se pueden volver a ejecutar sin dañar nada.
 

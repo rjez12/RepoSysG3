@@ -99,7 +99,7 @@ para registrar pedidos.
 pantalla **Productos y recetas**, después de guardar, desactivar o cambiar el precio de un producto,
 llamar a `ServiciosNube.publicarCatalogoEnSegundoPlano()` para que la web quede al día al instante.
 
-**Migraciones:** V1–V5 ya existen. La siguiente migración que cree cualquiera de los dos es `V6__...`;
+**Migraciones:** V1–V6 ya existen. La siguiente migración que cree cualquiera de los dos es `V7__...`;
 avisen al otro antes de subirla para no repetir número.
 
 ### Orden sugerido
@@ -134,9 +134,10 @@ viven en el esquema **`reposys`**, que Supabase no publica en su API (el formula
 4. Con una base central, **los dos pueden dejar configuradas las variables `REPOSYS_SUPABASE_*`**:
    comparten catálogo y pedidos sin pisarse.
 
-> **Regla:** un proyecto de Supabase = una sola base del negocio. Nunca conecte las variables
-> `REPOSYS_SUPABASE_*` mientras usa una base local distinta de la del resto del equipo: publicaría
-> otro catálogo e importaría pedidos web a una base que nadie más ve.
+> **Regla:** un proyecto de Supabase = una sola base del negocio. La app lo hace cumplir: la
+> primera base que sincroniza queda vinculada (`public.vinculo_base`) y cualquier otra base que
+> intente usar el mismo proyecto ve "Nube vinculada a otra base" y no sincroniza nada.
+> Para cambiar de base a propósito, borre el vínculo en el SQL Editor: `delete from public.vinculo_base;`
 
 ### Opción B: base local (para trabajar sin internet)
 Sin `REPOSYS_DB_SCHEMA` (usa `public`) y **sin** las variables `REPOSYS_SUPABASE_*`.
