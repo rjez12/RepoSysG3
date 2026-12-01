@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox spacing="12" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.desarrollo.reposys.controller.ComprasController">
+    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+    <Label text="Lista de compras" styleClass="titulo"/>
+    <HBox spacing="10" styleClass="barra-acciones">
+        <Button fx:id="actualizar" onAction="#refrescar" text="Actualizar"/>
+        <Button fx:id="exportar" onAction="#exportarCsv" text="Exportar CSV"/>
+    </HBox>
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <contextMenu><ContextMenu><items><MenuItem text="Exportar CSV" onAction="#exportarCsv"/></items></ContextMenu></contextMenu>
+        <placeholder><Label text="No hay compras pendientes."/></placeholder>
+        <columns>
+            <TableColumn fx:id="ingrediente" text="Ingrediente" prefWidth="210"/>
+            <TableColumn fx:id="requerido" text="Requerido" prefWidth="115"/>
+            <TableColumn fx:id="existencia" text="Existencia" prefWidth="115"/>
+            <TableColumn fx:id="cantidad" text="Comprar" prefWidth="115"/>
+            <TableColumn fx:id="costo" text="Costo estimado" prefWidth="140"/>
+        </columns>
+    </TableView>
+    <HBox spacing="16" styleClass="ficha">
+        <Label text="Costo total"/><Label fx:id="total"/><Label fx:id="dolares"/><Label fx:id="fuente" styleClass="nota"/>
+    </HBox>
+</VBox>

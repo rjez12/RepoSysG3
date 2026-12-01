@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
@@ -67,5 +70,13 @@
                 <TableColumn fx:id="colSaldo" text="Saldo"/>
             </columns>
         </TableView>
+        <VBox spacing="6" styleClass="tarjeta">
+            <Label fx:id="lblGrafico" text="Cargando entregas por día…" styleClass="subtitulo"/>
+            <BarChart fx:id="graficoEntregas" animated="false" legendVisible="false" prefHeight="235"
+                      accessibleText="Entregas activas por día">
+                <xAxis><CategoryAxis autoRanging="false"/></xAxis>
+                <yAxis><NumberAxis forceZeroInRange="true" minorTickVisible="false"/></yAxis>
+            </BarChart>
+        </VBox>
     </VBox>
 </ScrollPane>

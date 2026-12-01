@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox spacing="12" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.desarrollo.reposys.controller.PlanificacionController">
+    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+    <Label text="Planificación" styleClass="titulo"/>
+    <HBox spacing="8" styleClass="barra-acciones">
+        <DatePicker fx:id="fecha" promptText="Fecha inicial"/>
+        <CheckBox fx:id="semana" text="7 días"/>
+        <ComboBox fx:id="horno" promptText="Todos los hornos" prefWidth="175"/>
+        <Button fx:id="actualizar" text="Consultar" onAction="#refrescar"/>
+        <Button text="Ver todos" onAction="#todos"/>
+    </HBox>
+    <TableView fx:id="agenda" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="No hay tareas en este período."/></placeholder>
+        <contextMenu><ContextMenu><items><MenuItem text="Aplicar estado seleccionado" onAction="#cambiarEstado"/></items></ContextMenu></contextMenu>
+        <columns>
+            <TableColumn fx:id="inicio" text="Inicio" prefWidth="130"/>
+            <TableColumn fx:id="fin" text="Fin" prefWidth="130"/>
+            <TableColumn fx:id="pedido" text="Pedido" prefWidth="70"/>
+            <TableColumn fx:id="tarea" text="Tarea" prefWidth="210"/>
+            <TableColumn fx:id="recurso" text="Recurso" prefWidth="115"/>
+            <TableColumn fx:id="situacion" text="Estado" prefWidth="115"/>
+        </columns>
+    </TableView>
+    <HBox spacing="8">
+        <ComboBox fx:id="estado" promptText="Estado de la tarea"/>
+        <Button fx:id="cambiar" text="Cambiar estado" onAction="#cambiarEstado"/>
+    </HBox>
+    <Label text="Hornos" styleClass="subtitulo"/>
+    <TableView fx:id="recursos" prefHeight="155">
+        <contextMenu><ContextMenu><items><MenuItem text="Desactivar horno" onAction="#desactivarHorno"/></items></ContextMenu></contextMenu>
+        <columns><TableColumn fx:id="nombre" text="Horno" prefWidth="230"/><TableColumn fx:id="activo" text="Estado" prefWidth="140"/></columns>
+    </TableView>
+    <HBox spacing="8">
+        <TextField fx:id="nuevoHorno" promptText="Nombre del horno"/>
+        <Button fx:id="agregar" text="Agregar horno" onAction="#agregarHorno"/>
+        <Button fx:id="desactivar" text="Desactivar" onAction="#desactivarHorno"/>
+    </HBox>
+</VBox>

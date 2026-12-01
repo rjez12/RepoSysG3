@@ -34,7 +34,12 @@
                     </items>
                 </Menu>
                 <Menu text="Reportes">
-                    <items><MenuItem text="Disponible próximamente" disable="true"/></items>
+                    <items>
+                        <MenuItem text="Comprobante de pago…" onAction="#reporteComprobante"/>
+                        <MenuItem text="Pedidos por fechas…" onAction="#reportePedidos"/>
+                        <MenuItem text="Lista de compras…" onAction="#reporteCompras"/>
+                        <MenuItem text="Ventas por producto…" onAction="#reporteVentas"/>
+                    </items>
                 </Menu>
                 <Menu text="Ayuda">
                     <items><MenuItem text="Acerca de RepoSys" onAction="#acercaDe"/></items>

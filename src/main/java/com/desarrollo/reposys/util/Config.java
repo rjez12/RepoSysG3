@@ -26,6 +26,8 @@ public final class Config {
         String variable = switch (clave) {
             case "supabase.url" -> "REPOSYS_SUPABASE_URL";
             case "supabase.anon.key" -> "REPOSYS_SUPABASE_ANON_KEY";
+            case "supabase.productos.bucket" -> "REPOSYS_SUPABASE_PRODUCTOS_BUCKET";
+            case "supabase.access.token" -> "REPOSYS_SUPABASE_ACCESS_TOKEN";
             default -> null;
         };
         if (variable != null) {

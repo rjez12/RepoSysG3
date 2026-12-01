@@ -12,6 +12,9 @@ import com.desarrollo.reposys.util.Tareas;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -21,6 +24,7 @@ import javafx.scene.input.MouseButton;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 
@@ -46,6 +50,8 @@ public class InicioController {
     @FXML private Label lblHoy;
     @FXML private Label lblPorCobrar;
     @FXML private Label lblBajoMinimo;
+    @FXML private BarChart<String, Number> graficoEntregas;
+    @FXML private Label lblGrafico;
     @FXML private TableView<ResumenPedido> tablaProximos;
     @FXML private TableColumn<ResumenPedido, String> colEntrega;
     @FXML private TableColumn<ResumenPedido, String> colPedido;
@@ -118,6 +124,7 @@ public class InicioController {
         valor(lblPorCobrar, Formato.cordobas(agenda.stream()
                 .map(ResumenPedido::saldo).reduce(BigDecimal.ZERO, BigDecimal::add)));
         valor(lblBajoMinimo, String.valueOf(r.bajoMinimo()));
+        mostrarGrafico(agenda, hoy);
 
         tablaProximos.getItems().setAll(agenda.stream().limit(20).toList());
         tablaProximos.setPlaceholder(new Label("No hay entregas programadas."));
@@ -138,6 +145,8 @@ public class InicioController {
     }
 
     private void mostrarError() {
+        graficoEntregas.getData().clear();
+        lblGrafico.setText("Entregas por día · Sin conexión a la base de datos");
         for (Label l : List.of(lblPendientes, lblHoy, lblPorCobrar, lblBajoMinimo)) {
             l.setText("No disponible");
             if (!l.getStyleClass().contains("no-disponible")) {
@@ -150,6 +159,20 @@ public class InicioController {
         lblVitrinaProducto.setText("No disponible");
         lblVitrinaDetalle.setText("No se pudo consultar la base de datos.");
         btnVerPedido.setDisable(true);
+    }
+
+    private void mostrarGrafico(List<ResumenPedido> agenda, LocalDate hoy) {
+        var formatoDia = DateTimeFormatter.ofPattern("EEE dd/MM", java.util.Locale.forLanguageTag("es-NI"));
+        var serie = new XYChart.Series<String, Number>();
+        for (int i = 0; i < 7; i++) {
+            LocalDate dia = hoy.plusDays(i);
+            long total = agenda.stream().filter(p -> p.fechaEntrega().toLocalDate().equals(dia)).count();
+            serie.getData().add(new XYChart.Data<>(formatoDia.format(dia), total));
+        }
+        var eje = (CategoryAxis) graficoEntregas.getXAxis();
+        eje.getCategories().setAll(serie.getData().stream().map(XYChart.Data::getXValue).toList());
+        graficoEntregas.getData().setAll(List.of(serie));
+        lblGrafico.setText("Entregas activas en los próximos 7 días");
     }
 
     private void valor(Label etiqueta, String texto) {

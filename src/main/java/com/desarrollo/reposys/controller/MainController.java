@@ -45,6 +45,12 @@ public class MainController {
 
     @FXML private BorderPane raiz;
     @FXML private VBox menu;
+    private final ReporteExportacion reportes = new ReporteExportacion();
+
+    @FXML private void reporteComprobante() { reportes.comprobante(raiz.getScene().getWindow()); }
+    @FXML private void reportePedidos() { reportes.pedidos(raiz.getScene().getWindow()); }
+    @FXML private void reporteCompras() { reportes.compras(raiz.getScene().getWindow()); }
+    @FXML private void reporteVentas() { reportes.ventas(raiz.getScene().getWindow()); }
 
     @FXML
     private void initialize() {

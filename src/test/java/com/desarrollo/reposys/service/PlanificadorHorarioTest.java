@@ -3,13 +3,16 @@ package com.desarrollo.reposys.service;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlanificadorHorarioTest {
 
-    private final PlanificadorHorario planificador = PlanificadorHorario.porDefecto(); // 7:00-18:00, margen 30
+    private final PlanificadorHorario planificador =
+            new PlanificadorHorario(LocalTime.of(7, 0), LocalTime.of(18, 0), 15, 30, 7);
     private final LocalDateTime ahora = LocalDateTime.of(2026, 12, 1, 8, 0);
 
     private Map<Long, List<PlanificadorHorario.Intervalo>> hornos(int cantidad) {
@@ -68,5 +71,24 @@ class PlanificadorHorarioTest {
     @Test
     void trabajoMasLargoQueLaJornadaNoCabe() {
         assertTrue(planificador.buscarBloque(LocalDateTime.of(2026, 12, 5, 15, 0), ahora, 400, 400, hornos(3)).isEmpty());
+    }
+
+    @Test
+    void evitaProducirYEntregarEnFeriado() {
+        LocalDate feriado = LocalDate.of(2026, 12, 8);
+        var conFeriado = new PlanificadorHorario(LocalTime.of(7, 0), LocalTime.of(18, 0), 15, 30, 7, feriado::equals);
+        assertTrue(conFeriado.buscarBloque(feriado.atTime(15, 0), ahora, 60, 45, hornos(1)).isEmpty());
+        var bloque = conFeriado.buscarBloque(feriado.plusDays(1).atTime(7, 30), ahora, 60, 45, hornos(1))
+                .orElseThrow();
+        assertEquals(feriado.minusDays(1).atTime(18, 0), bloque.fin());
+    }
+
+    @Test
+    void lasAlternativasSaltanElFeriadoYConservanLaJornada() {
+        LocalDate feriado = LocalDate.of(2026, 12, 8);
+        var conFeriado = new PlanificadorHorario(LocalTime.of(7, 0), LocalTime.of(18, 0), 15, 30, 7, feriado::equals);
+        var alternativas = conFeriado.alternativas(feriado.atTime(14, 0), ahora, 60, 45, hornos(1), 3);
+        assertEquals(List.of(feriado.plusDays(1).atTime(7, 0), feriado.plusDays(1).atTime(9, 0),
+                feriado.plusDays(1).atTime(11, 0)), alternativas);
     }
 }

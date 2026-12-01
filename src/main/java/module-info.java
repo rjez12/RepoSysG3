@@ -3,6 +3,7 @@ module com.desarrollo.reposys {
     requires javafx.fxml;
 
     requires java.sql;
+    requires java.logging;
     requires java.naming;
     requires java.net.http;
     requires jakarta.persistence;
@@ -10,6 +11,9 @@ module com.desarrollo.reposys {
     requires org.postgresql.jdbc;
     requires flyway.core; // Flyway no declara nombre de módulo: se deriva del JAR
     requires com.fasterxml.jackson.databind;
+    requires java.desktop;
+    requires net.sf.jasperreports.core;
+    requires net.sf.jasperreports.pdf;
 
     // Hibernate necesita reflexión sobre las entidades
     opens com.desarrollo.reposys.model to org.hibernate.orm.core, javafx.base;
