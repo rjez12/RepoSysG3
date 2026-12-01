@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,6 +15,16 @@ public class Pedido {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Version
+    @Column(nullable = false)
+    private long version;
+
+    @Column(name = "creado_en", insertable = false, updatable = false)
+    private OffsetDateTime creadoEn;
+
+    @Column(name = "actualizado_en", insertable = false, updatable = false)
+    private OffsetDateTime actualizadoEn;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "cliente_id")
@@ -67,6 +78,9 @@ public class Pedido {
     }
 
     public Long getId() { return id; }
+    public long getVersion() { return version; }
+    public OffsetDateTime getCreadoEn() { return creadoEn; }
+    public OffsetDateTime getActualizadoEn() { return actualizadoEn; }
     public void setId(Long id) { this.id = id; }
     public Cliente getCliente() { return cliente; }
     public void setCliente(Cliente cliente) { this.cliente = cliente; }

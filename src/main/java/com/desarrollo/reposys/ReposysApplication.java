@@ -30,12 +30,13 @@ public class ReposysApplication extends Application {
             JPAUtil.getEntityManagerFactory();
             new RecursoService().crearRecursosPorDefecto();
         } catch (Exception e) {
-            e.printStackTrace();
+            if (Boolean.getBoolean("reposys.debug")) e.printStackTrace();
+            String detalle = e.getMessage() == null ? "" : e.getMessage();
             Alert a = new Alert(Alert.AlertType.ERROR,
                     "No se pudo conectar a PostgreSQL.\n\n"
-                            + "Verifique que el servidor esté encendido, que exista la base \"reposys\" "
-                            + "y el usuario/contraseña (persistence.xml o variables REPOSYS_DB_*).\n\n"
-                            + e.getMessage());
+                            + "Verifique que PostgreSQL esté encendido y que exista la base \"reposys\". "
+                            + "Configure REPOSYS_DB_USER y REPOSYS_DB_PASSWORD en el entorno; "
+                            + "no se usan credenciales por defecto.\n\n" + detalle);
             a.setHeaderText("Error de conexión");
             a.showAndWait();
         }

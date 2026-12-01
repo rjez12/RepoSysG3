@@ -4,6 +4,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.Persistence;
+import org.flywaydb.core.Flyway;
+
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,7 +30,32 @@ public final class JPAUtil {
 
     public static synchronized EntityManagerFactory getEntityManagerFactory() {
         if (emf == null) {
-            emf = Persistence.createEntityManagerFactory(UNIDAD_PERSISTENCIA, sobrescriturasDesdeEntorno());
+            Map<String, String> config = sobrescriturasDesdeEntorno();
+            String password = System.getenv("REPOSYS_DB_PASSWORD");
+            if (password == null || password.isBlank()) {
+                throw new IllegalStateException("Falta REPOSYS_DB_PASSWORD. Configure la contraseña de PostgreSQL en las variables de entorno.");
+            }
+            String url = config.getOrDefault("jakarta.persistence.jdbc.url", "jdbc:postgresql://localhost:5432/reposys");
+            String user = config.get("jakarta.persistence.jdbc.user");
+            if (user == null || user.isBlank()) {
+                throw new IllegalStateException("Falta REPOSYS_DB_USER. Configure el usuario de PostgreSQL en las variables de entorno.");
+            }
+            Flyway.configure(JPAUtil.class.getClassLoader())
+                    .dataSource(url, user, password)
+                    // La carpeta lleva guion a propósito: así no es un "paquete" del módulo y
+                    // el sistema de módulos de Java no le oculta los archivos .sql a Flyway.
+                    .locations("classpath:db/migraciones-sql")
+                    // Una base creada antes por Hibernate se adopta como versión 0, así V1 (idempotente)
+                    // también corre en ella y agrega las columnas de auditoría y versión que faltan.
+                    .baselineOnMigrate(true)
+                    .baselineVersion("0")
+                    .load()
+                    .migrate();
+            try {
+                emf = Persistence.createEntityManagerFactory(UNIDAD_PERSISTENCIA, config);
+            } catch (RuntimeException e) {
+                throw traducirConflictoOptimista(e);
+            }
         }
         return emf;
     }
@@ -76,10 +103,21 @@ public final class JPAUtil {
             if (tx.isActive()) {
                 tx.rollback();
             }
-            throw e;
+            throw traducirConflictoOptimista(e);
         } finally {
             em.close();
         }
+    }
+
+    private static RuntimeException traducirConflictoOptimista(RuntimeException error) {
+        for (Throwable actual = error; actual != null; actual = actual.getCause()) {
+            if (actual instanceof jakarta.persistence.OptimisticLockException
+                    || actual instanceof org.hibernate.StaleObjectStateException) {
+                return new com.desarrollo.reposys.service.ReglaNegocioException(
+                        "Otro usuario modificó estos datos al mismo tiempo. Vuelva a cargarlos e intente de nuevo.");
+            }
+        }
+        return error;
     }
 
     public static void transaccionSinResultado(Consumer<EntityManager> bloque) {

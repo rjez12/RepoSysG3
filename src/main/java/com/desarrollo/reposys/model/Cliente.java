@@ -1,6 +1,7 @@
 package com.desarrollo.reposys.model;
 
 import jakarta.persistence.*;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "clientes")
@@ -9,6 +10,12 @@ public class Cliente {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "creado_en", insertable = false, updatable = false)
+    private OffsetDateTime creadoEn;
+
+    @Column(name = "actualizado_en", insertable = false, updatable = false)
+    private OffsetDateTime actualizadoEn;
 
     @Column(nullable = false, length = 120)
     private String nombre;
@@ -31,6 +38,8 @@ public class Cliente {
     }
 
     public Long getId() { return id; }
+    public OffsetDateTime getCreadoEn() { return creadoEn; }
+    public OffsetDateTime getActualizadoEn() { return actualizadoEn; }
     public void setId(Long id) { this.id = id; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
