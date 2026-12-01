@@ -3,8 +3,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { responder } from "../consultar-estado/logica.ts";
-import { armarCorreo, type Correo, debeNotificar, type EventoWebhook, type FilaPedido, procesar }
+import { armarCorreo, type Correo, debeNotificar, elegirProveedor, type EventoWebhook, type FilaPedido, procesar }
   from "../notificar-listo/logica.ts";
+
+test("elige Gmail si están sus secretos, si no Resend, si no ninguno", () => {
+  const env = (valores: Record<string, string>) => (n: string) => valores[n];
+  assert.deepEqual(
+    elegirProveedor(env({ GMAIL_USUARIO: " tienda@gmail.com ", GMAIL_CONTRASENA_APP: "abcd efgh ijkl mnop", RESEND_API_KEY: "re_x" })),
+    { tipo: "gmail", usuario: "tienda@gmail.com", contrasenaApp: "abcdefghijklmnop" },
+    "Gmail tiene prioridad y la contraseña de aplicación se acepta con espacios");
+  assert.deepEqual(elegirProveedor(env({ GMAIL_USUARIO: "tienda@gmail.com", RESEND_API_KEY: "re_x" })),
+    { tipo: "resend", apiKey: "re_x" }, "Gmail incompleto: se usa Resend");
+  assert.deepEqual(elegirProveedor(env({})), { tipo: "ninguno" });
+});
 
 // ------------------------------------------------------------------ consultar-estado
 

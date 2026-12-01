@@ -43,11 +43,15 @@ npx supabase functions deploy notificar-listo
 
 ## 3. Correo cuando el pedido queda LISTO
 
-1. Cree una cuenta gratuita en **resend.com** y una API key.
-2. En Supabase, **Edge Functions → Secrets**, agregue:
-   - `RESEND_API_KEY`: la clave de Resend.
+1. Elija el proveedor de correo (si configura ambos, se usa Gmail):
+   - **Gmail (gratis, envía a cualquier correo):** en la cuenta de Google active la
+     verificación en dos pasos y cree una **contraseña de aplicación** en
+     myaccount.google.com/apppasswords. Secretos: `GMAIL_USUARIO` (la dirección) y
+     `GMAIL_CONTRASENA_APP` (los 16 caracteres; con o sin espacios). Límite: ~500 correos al día.
+   - **Resend:** cuenta en resend.com y una API key. Secreto: `RESEND_API_KEY`.
+2. En Supabase, **Edge Functions → Secrets**, agregue además:
    - `WEBHOOK_SECRETO`: una cadena larga al azar inventada por usted.
-   - Opcionales: `NEGOCIO_NOMBRE`, `NEGOCIO_TELEFONO` y `CORREO_REMITENTE`.
+   - Opcionales: `NEGOCIO_NOMBRE`, `NEGOCIO_TELEFONO` y `CORREO_REMITENTE` (sólo Resend).
 3. **Database → Webhooks → Create a new hook**:
    - Tabla `pedidos_en_linea`, evento **Update**.
    - Tipo **Supabase Edge Functions**, función `notificar-listo`, método POST.

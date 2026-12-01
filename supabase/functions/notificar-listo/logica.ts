@@ -39,6 +39,29 @@ export interface Dependencias {
   marcarNotificado: (id: number) => Promise<void>;
 }
 
+export type Proveedor =
+  | { tipo: "gmail"; usuario: string; contrasenaApp: string }
+  | { tipo: "resend"; apiKey: string }
+  | { tipo: "ninguno" };
+
+/**
+ * Gmail tiene prioridad si están sus dos secretos (envía a cualquier correo sin dominio
+ * propio); si no, Resend. La contraseña de aplicación de Google se muestra con espacios
+ * ("abcd efgh ijkl mnop"): se quitan para que funcione tal cual se copie.
+ */
+export function elegirProveedor(env: (nombre: string) => string | undefined): Proveedor {
+  const usuario = env("GMAIL_USUARIO")?.trim();
+  const contrasena = env("GMAIL_CONTRASENA_APP")?.replace(/\s+/g, "");
+  if (usuario && contrasena) {
+    return { tipo: "gmail", usuario, contrasenaApp: contrasena };
+  }
+  const resend = env("RESEND_API_KEY")?.trim();
+  if (resend) {
+    return { tipo: "resend", apiKey: resend };
+  }
+  return { tipo: "ninguno" };
+}
+
 export function debeNotificar(evento: EventoWebhook): boolean {
   const nuevo = evento.record;
   return evento.type === "UPDATE"
