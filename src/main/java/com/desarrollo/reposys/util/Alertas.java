@@ -31,6 +31,7 @@ public final class Alertas {
         Alert a = new Alert(Alert.AlertType.CONFIRMATION, mensaje, ButtonType.YES, ButtonType.NO);
         a.setHeaderText(null);
         a.setTitle("Confirmar");
+        ajustarTamano(a);
         return a.showAndWait().filter(b -> b == ButtonType.YES).isPresent();
     }
 
@@ -38,6 +39,14 @@ public final class Alertas {
         Alert a = new Alert(tipo, mensaje, ButtonType.OK);
         a.setHeaderText(null);
         a.setTitle(titulo);
+        ajustarTamano(a);
         a.showAndWait();
+    }
+
+    /** Los mensajes largos (resúmenes, motivos de rechazo) se ajustan en vez de cortarse con "…". */
+    private static void ajustarTamano(Alert a) {
+        a.getDialogPane().setPrefWidth(560);
+        a.getDialogPane().setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        a.setResizable(true);
     }
 }
