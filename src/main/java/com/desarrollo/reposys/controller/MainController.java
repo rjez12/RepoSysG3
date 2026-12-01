@@ -78,6 +78,13 @@ public class MainController {
         }
     }
 
+    /** Abre Pagos con ese pedido seleccionado (desde la ficha de Pedidos). */
+    public void abrirPagos(Long pedidoId) {
+        if (abrir(MODULOS.get(3)) instanceof PagosController pagos) {
+            pagos.seleccionarPedido(pedidoId);
+        }
+    }
+
     /** Archivo → Nuevo pedido (Ctrl+N): va a Pedidos y abre el diálogo. */
     @FXML
     private void nuevoPedido() {
