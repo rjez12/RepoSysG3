@@ -1,48 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox spacing="16" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.desarrollo.reposys.controller.InicioController">
-    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+<ScrollPane fitToWidth="true" styleClass="tablero-scroll" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.desarrollo.reposys.controller.InicioController">
+    <VBox spacing="18">
+        <padding><Insets top="26" right="30" bottom="26" left="30"/></padding>
 
-    <Label text="Inicio" styleClass="titulo"/>
+        <HBox alignment="BOTTOM_LEFT" spacing="12">
+            <VBox spacing="4">
+                <Label text="Inicio" styleClass="titulo"/>
+                <Label text="Agenda y estado de las próximas entregas" styleClass="nota"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblTipoCambio" text="Consultando tipo de cambio…" styleClass="chip-dato"/>
+        </HBox>
 
-    <HBox spacing="14">
-        <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS">
-            <Label text="Pedidos activos" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblPendientes" text="0" styleClass="tarjeta-valor"/>
-        </VBox>
-        <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS">
-            <Label text="Entregas hoy" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblHoy" text="0" styleClass="tarjeta-valor"/>
-        </VBox>
-        <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS">
-            <Label text="Saldo por cobrar" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblPorCobrar" text="C$ 0.00" styleClass="tarjeta-valor"/>
-        </VBox>
-        <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS">
-            <Label text="Ingredientes bajo mínimo" styleClass="tarjeta-etiqueta"/>
-            <Label fx:id="lblBajoMinimo" text="0" styleClass="tarjeta-valor"/>
-        </VBox>
-    </HBox>
+        <!-- Vitrina: la entrega más próxima -->
+        <HBox fx:id="vitrina" styleClass="vitrina" alignment="CENTER_LEFT" spacing="20" minHeight="160">
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label fx:id="lblVitrinaEtiqueta" text="Próxima entrega" styleClass="vitrina-etiqueta"/>
+                <Label fx:id="lblVitrinaProducto" text="Cargando…" styleClass="vitrina-titulo" wrapText="true"/>
+                <Label fx:id="lblVitrinaDetalle" styleClass="vitrina-detalle"/>
+            </VBox>
+            <Button fx:id="btnVerPedido" text="Ver pedido" onAction="#verPedido" styleClass="boton-claro"
+                    disable="true"/>
+        </HBox>
 
-    <Label fx:id="lblTipoCambio" styleClass="nota"/>
+        <!-- Indicadores -->
+        <HBox spacing="14">
+            <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS" spacing="4">
+                <Label text="Pedidos activos" styleClass="tarjeta-etiqueta"/>
+                <Label fx:id="lblPendientes" text="…" styleClass="tarjeta-valor"/>
+            </VBox>
+            <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS" spacing="4">
+                <Label text="Entregas hoy" styleClass="tarjeta-etiqueta"/>
+                <Label fx:id="lblHoy" text="…" styleClass="tarjeta-valor"/>
+            </VBox>
+            <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS" spacing="4">
+                <Label text="Saldo por cobrar" styleClass="tarjeta-etiqueta"/>
+                <Label fx:id="lblPorCobrar" text="…" styleClass="tarjeta-valor"/>
+            </VBox>
+            <VBox styleClass="tarjeta" HBox.hgrow="ALWAYS" spacing="4">
+                <Label text="Ingredientes bajo mínimo" styleClass="tarjeta-etiqueta"/>
+                <Label fx:id="lblBajoMinimo" text="…" styleClass="tarjeta-valor"/>
+            </VBox>
+        </HBox>
 
-    <Label text="Próximas entregas" styleClass="subtitulo"/>
-    <TableView fx:id="tablaProximos" VBox.vgrow="ALWAYS">
-        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
-        <columns>
-            <TableColumn fx:id="colId" text="Pedido"/>
-            <TableColumn fx:id="colCliente" text="Cliente"/>
-            <TableColumn fx:id="colEntrega" text="Entrega"/>
-            <TableColumn fx:id="colEstado" text="Estado"/>
-            <TableColumn fx:id="colSaldo" text="Saldo"/>
-        </columns>
-    </TableView>
-</VBox>
+        <!-- Agenda -->
+        <Label text="Próximas entregas" styleClass="subtitulo"/>
+        <TableView fx:id="tablaProximos" prefHeight="360" minHeight="220">
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="colEntrega" text="Entrega"/>
+                <TableColumn fx:id="colPedido" text="Pedido"/>
+                <TableColumn fx:id="colCliente" text="Cliente"/>
+                <TableColumn fx:id="colEstado" text="Estado"/>
+                <TableColumn fx:id="colSaldo" text="Saldo"/>
+            </columns>
+        </TableView>
+    </VBox>
+</ScrollPane>

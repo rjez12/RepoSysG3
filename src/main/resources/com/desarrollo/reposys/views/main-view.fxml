@@ -7,51 +7,47 @@
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.Separator?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.input.KeyCodeCombination?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="raiz" xmlns:fx="http://javafx.com/fxml"
+<!--
+  Los atajos Ctrl+1 … Ctrl+8 de los módulos se registran en la escena desde MainController,
+  porque la barra lateral ya cumple la función de un menú "Módulos".
+-->
+<BorderPane fx:id="raiz" styleClass="ventana" xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.desarrollo.reposys.controller.MainController">
     <top>
-        <VBox>
-            <MenuBar styleClass="barra-menu">
-                <menus>
-                    <Menu text="Archivo">
-                        <items>
-                            <MenuItem text="Salir" onAction="#salir">
-                                <accelerator><KeyCodeCombination alt="UP" code="Q" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator>
-                            </MenuItem>
-                        </items>
-                    </Menu>
-                    <Menu text="Módulos">
-                        <items>
-                            <MenuItem text="Inicio" onAction="#irInicio"><accelerator><KeyCodeCombination alt="UP" code="DIGIT1" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator></MenuItem>
-                            <MenuItem text="Pedidos" onAction="#irPedidos"><accelerator><KeyCodeCombination alt="UP" code="DIGIT2" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator></MenuItem>
-                            <MenuItem text="Clientes" onAction="#irClientes"><accelerator><KeyCodeCombination alt="UP" code="DIGIT3" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator></MenuItem>
-                            <MenuItem text="Pagos" onAction="#irPagos"><accelerator><KeyCodeCombination alt="UP" code="DIGIT4" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator></MenuItem>
-                            <MenuItem text="Ingredientes" onAction="#irIngredientes"><accelerator><KeyCodeCombination alt="UP" code="DIGIT5" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator></MenuItem>
-                            <MenuItem text="Productos y recetas" onAction="#irProductos"><accelerator><KeyCodeCombination alt="UP" code="DIGIT6" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator></MenuItem>
-                            <MenuItem text="Planificación" onAction="#irPlanificacion"><accelerator><KeyCodeCombination alt="UP" code="DIGIT7" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator></MenuItem>
-                            <MenuItem text="Lista de compras" onAction="#irCompras"><accelerator><KeyCodeCombination alt="UP" code="DIGIT8" control="DOWN" meta="UP" shift="UP" shortcut="UP"/></accelerator></MenuItem>
-                        </items>
-                    </Menu>
-                    <Menu text="Reportes">
-                        <items><MenuItem text="Disponible próximamente" disable="true"/></items>
-                    </Menu>
-                    <Menu text="Ayuda">
-                        <items><MenuItem text="Acerca de" onAction="#acercaDe"/></items>
-                    </Menu>
-                </menus>
-            </MenuBar>
-        </VBox>
+        <MenuBar styleClass="barra-menu">
+            <menus>
+                <Menu text="Archivo">
+                    <items>
+                        <MenuItem text="Nuevo pedido…" onAction="#nuevoPedido">
+                            <accelerator><KeyCodeCombination alt="UP" code="N" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
+                        </MenuItem>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Salir" onAction="#salir">
+                            <accelerator><KeyCodeCombination alt="UP" code="Q" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
+                        </MenuItem>
+                    </items>
+                </Menu>
+                <Menu text="Reportes">
+                    <items><MenuItem text="Disponible próximamente" disable="true"/></items>
+                </Menu>
+                <Menu text="Ayuda">
+                    <items><MenuItem text="Acerca de RepoSys" onAction="#acercaDe"/></items>
+                </Menu>
+            </menus>
+        </MenuBar>
     </top>
     <left>
         <VBox styleClass="barra-lateral" spacing="4">
-            <padding><Insets top="18" right="10" bottom="18" left="10"/></padding>
+            <padding><Insets top="22" right="12" bottom="18" left="12"/></padding>
             <Label text="RepoSys" styleClass="logo"/>
             <Label text="Repostería" styleClass="sub-logo"/>
-            <Separator/>
+            <Region styleClass="separador-lateral" minHeight="1" maxHeight="1"/>
             <VBox fx:id="menu" spacing="4">
                 <Button text="Inicio" onAction="#irInicio" styleClass="boton-menu" maxWidth="Infinity"/>
                 <Button text="Pedidos" onAction="#irPedidos" styleClass="boton-menu" maxWidth="Infinity"/>
