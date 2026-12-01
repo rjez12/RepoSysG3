@@ -6,6 +6,8 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
 public class ReposysApplication extends Application {
@@ -30,16 +32,45 @@ public class ReposysApplication extends Application {
             JPAUtil.getEntityManagerFactory();
             new RecursoService().crearRecursosPorDefecto();
         } catch (Exception e) {
-            if (Boolean.getBoolean("reposys.debug")) e.printStackTrace();
-            String detalle = e.getMessage() == null ? "" : e.getMessage();
+            String causa = causaRaiz(e);
+            // El motivo siempre queda en la consola; la traza completa sólo con -Dreposys.debug=true
+            System.err.println("No se pudo conectar a la base de datos: " + causa);
+            if (Boolean.getBoolean("reposys.debug")) {
+                e.printStackTrace();
+            }
             Alert a = new Alert(Alert.AlertType.ERROR,
-                    "No se pudo conectar a PostgreSQL.\n\n"
-                            + "Verifique que PostgreSQL esté encendido y que exista la base \"reposys\". "
-                            + "Configure REPOSYS_DB_USER y REPOSYS_DB_PASSWORD en el entorno; "
-                            + "no se usan credenciales por defecto.\n\n" + detalle);
+                    "No se pudo conectar a la base de datos.\n\nMotivo: " + causa + "\n\n"
+                            + "Revise REPOSYS_DB_URL, REPOSYS_DB_USER, REPOSYS_DB_PASSWORD y, si la base "
+                            + "está en Supabase, REPOSYS_DB_SCHEMA=reposys. Más detalles abajo.");
             a.setHeaderText("Error de conexión");
+            TextArea detalle = new TextArea(cadenaDeCausas(e));
+            detalle.setEditable(false);
+            detalle.setWrapText(true);
+            detalle.setPrefRowCount(8);
+            a.getDialogPane().setExpandableContent(detalle);
+            a.getDialogPane().setPrefWidth(620);
+            a.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+            a.setResizable(true);
             a.showAndWait();
         }
+    }
+
+    /** El mensaje más específico: el de la excepción más profunda (p. ej. "password authentication failed"). */
+    static String causaRaiz(Throwable e) {
+        Throwable t = e;
+        while (t.getCause() != null && t.getCause() != t) {
+            t = t.getCause();
+        }
+        String m = t.getMessage();
+        return m == null || m.isBlank() ? t.getClass().getSimpleName() : m;
+    }
+
+    private static String cadenaDeCausas(Throwable e) {
+        StringBuilder texto = new StringBuilder();
+        for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+            texto.append(t.getClass().getSimpleName()).append(": ").append(t.getMessage()).append('\n');
+        }
+        return texto.toString().trim();
     }
 
     @Override
