@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pedidos en línea · RepoSys Repostería</title>
+    <meta name="description" content="Haga su pedido de repostería en línea y consulte su estado con su código.">
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="cabecera">
+    <div class="contenedor">
+        <p class="marca" id="marca">RepoSys Repostería</p>
+        <h1>Haga su pedido</h1>
+        <p class="bajada">Elija su producto, la fecha de entrega y le confirmamos por teléfono.
+            Pedidos con al menos un día de anticipación.</p>
+    </div>
+</header>
+
+<main class="contenedor principal">
+    <!-- ====================================================== Pedido -->
+    <section class="tarjeta" id="seccion-pedido" aria-labelledby="titulo-pedido">
+        <h2 id="titulo-pedido">Su pedido</h2>
+
+        <div class="aviso aviso-error" id="aviso-config" hidden>
+            El formulario no está configurado. Falta el archivo <code>config.js</code>.
+        </div>
+
+        <form id="formulario" novalidate>
+            <fieldset>
+                <legend>Producto</legend>
+                <div class="campo">
+                    <label for="producto">¿Qué desea pedir?</label>
+                    <select id="producto" name="producto" required disabled>
+                        <option value="">Cargando productos…</option>
+                    </select>
+                    <p class="ayuda" id="descripcion-producto"></p>
+                    <p class="error" id="error-producto"></p>
+                </div>
+                <div class="fila">
+                    <div class="campo campo-corto">
+                        <label for="cantidad">Cantidad</label>
+                        <input id="cantidad" name="cantidad" type="number" min="1" max="500" value="1" required
+                               inputmode="numeric">
+                        <p class="error" id="error-cantidad"></p>
+                    </div>
+                    <div class="campo">
+                        <span class="etiqueta">Total estimado</span>
+                        <p class="total" id="total" aria-live="polite">—</p>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="personalizacion">Personalización <span class="opcional">(opcional)</span></label>
+                    <input id="personalizacion" name="personalizacion" maxlength="500"
+                           placeholder="Ej.: «Feliz cumpleaños, Ana», sin nueces…">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Entrega</legend>
+                <div class="fila">
+                    <div class="campo">
+                        <label for="fecha">Fecha</label>
+                        <input id="fecha" name="fecha" type="date" required>
+                        <p class="error" id="error-fecha"></p>
+                    </div>
+                    <div class="campo campo-corto">
+                        <label for="hora">Hora</label>
+                        <select id="hora" name="hora" required></select>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="notas">Notas para la entrega <span class="opcional">(opcional)</span></label>
+                    <textarea id="notas" name="notas" rows="2" maxlength="1000"
+                              placeholder="Dirección, punto de referencia, quién recibe…"></textarea>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Sus datos</legend>
+                <div class="campo">
+                    <label for="nombre">Nombre completo</label>
+                    <input id="nombre" name="nombre" autocomplete="name" maxlength="120" required>
+                    <p class="error" id="error-nombre"></p>
+                </div>
+                <div class="fila">
+                    <div class="campo">
+                        <label for="telefono">Teléfono</label>
+                        <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel"
+                               placeholder="8888-8888" maxlength="20" required>
+                        <p class="error" id="error-telefono"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="correo">Correo <span class="opcional">(opcional)</span></label>
+                        <input id="correo" name="correo" type="email" autocomplete="email" maxlength="120"
+                               placeholder="para avisarle cuando esté listo">
+                        <p class="error" id="error-correo"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="aviso aviso-error" id="error-envio" role="alert" hidden></div>
+            <button type="submit" class="boton" id="enviar" disabled>Enviar pedido</button>
+        </form>
+    </section>
+
+    <!-- ====================================================== Confirmación -->
+    <section class="tarjeta confirmacion" id="seccion-confirmacion" hidden aria-live="polite">
+        <p class="etiqueta">Pedido recibido</p>
+        <h2>¡Gracias, <span id="conf-nombre"></span>!</h2>
+        <p>Su código de pedido es</p>
+        <p class="codigo" id="conf-codigo"></p>
+        <p class="ayuda">Guárdelo: con él puede consultar el estado de su pedido aquí abajo.
+            Le contactaremos al <strong id="conf-telefono"></strong> para confirmarlo.</p>
+        <dl class="resumen" id="conf-resumen"></dl>
+        <div class="acciones">
+            <button type="button" class="boton boton-secundario" id="copiar">Copiar código</button>
+            <button type="button" class="boton" id="otro">Hacer otro pedido</button>
+        </div>
+    </section>
+
+    <!-- ====================================================== Consulta -->
+    <section class="tarjeta" aria-labelledby="titulo-consulta">
+        <h2 id="titulo-consulta">Consultar un pedido</h2>
+        <form id="form-consulta" class="fila consulta" novalidate>
+            <div class="campo">
+                <label for="codigo-consulta">Código de 8 caracteres</label>
+                <input id="codigo-consulta" maxlength="8" autocomplete="off" spellcheck="false"
+                       placeholder="AB12CD34">
+            </div>
+            <button type="submit" class="boton boton-secundario">Consultar</button>
+        </form>
+        <div id="resultado-consulta" aria-live="polite"></div>
+    </section>
+</main>
+
+<footer class="pie">
+    <div class="contenedor" id="pie"></div>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
