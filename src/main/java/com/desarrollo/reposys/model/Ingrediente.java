@@ -3,6 +3,7 @@ package com.desarrollo.reposys.model;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "ingredientes")
@@ -11,6 +12,16 @@ public class Ingrediente {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Version
+    @Column(nullable = false)
+    private long version;
+
+    @Column(name = "creado_en", insertable = false, updatable = false)
+    private OffsetDateTime creadoEn;
+
+    @Column(name = "actualizado_en", insertable = false, updatable = false)
+    private OffsetDateTime actualizadoEn;
 
     @Column(nullable = false, unique = true, length = 100)
     private String nombre;
@@ -48,6 +59,9 @@ public class Ingrediente {
     }
 
     public Long getId() { return id; }
+    public long getVersion() { return version; }
+    public OffsetDateTime getCreadoEn() { return creadoEn; }
+    public OffsetDateTime getActualizadoEn() { return actualizadoEn; }
     public void setId(Long id) { this.id = id; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }

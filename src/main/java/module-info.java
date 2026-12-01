@@ -8,6 +8,7 @@ module com.desarrollo.reposys {
     requires jakarta.persistence;
     requires org.hibernate.orm.core;
     requires org.postgresql.jdbc;
+    requires flyway.core; // Flyway no declara nombre de módulo: se deriva del JAR
     requires com.fasterxml.jackson.databind;
 
     // Hibernate necesita reflexión sobre las entidades

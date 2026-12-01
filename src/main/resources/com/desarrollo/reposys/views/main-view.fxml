@@ -3,18 +3,51 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.input.KeyCodeCombination?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="raiz" xmlns:fx="http://javafx.com/fxml"
+<!--
+  Los atajos Ctrl+1 … Ctrl+8 de los módulos se registran en la escena desde MainController,
+  porque la barra lateral ya cumple la función de un menú "Módulos".
+-->
+<BorderPane fx:id="raiz" styleClass="ventana" xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.desarrollo.reposys.controller.MainController">
+    <top>
+        <MenuBar styleClass="barra-menu">
+            <menus>
+                <Menu text="Archivo">
+                    <items>
+                        <MenuItem text="Nuevo pedido…" onAction="#nuevoPedido">
+                            <accelerator><KeyCodeCombination alt="UP" code="N" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
+                        </MenuItem>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Salir" onAction="#salir">
+                            <accelerator><KeyCodeCombination alt="UP" code="Q" control="UP" meta="UP" shift="UP" shortcut="DOWN"/></accelerator>
+                        </MenuItem>
+                    </items>
+                </Menu>
+                <Menu text="Reportes">
+                    <items><MenuItem text="Disponible próximamente" disable="true"/></items>
+                </Menu>
+                <Menu text="Ayuda">
+                    <items><MenuItem text="Acerca de RepoSys" onAction="#acercaDe"/></items>
+                </Menu>
+            </menus>
+        </MenuBar>
+    </top>
     <left>
         <VBox styleClass="barra-lateral" spacing="4">
-            <padding><Insets top="18" right="10" bottom="18" left="10"/></padding>
+            <padding><Insets top="22" right="12" bottom="18" left="12"/></padding>
             <Label text="RepoSys" styleClass="logo"/>
             <Label text="Repostería" styleClass="sub-logo"/>
-            <Separator/>
+            <Region styleClass="separador-lateral" minHeight="1" maxHeight="1"/>
             <VBox fx:id="menu" spacing="4">
                 <Button text="Inicio" onAction="#irInicio" styleClass="boton-menu" maxWidth="Infinity"/>
                 <Button text="Pedidos" onAction="#irPedidos" styleClass="boton-menu" maxWidth="Infinity"/>

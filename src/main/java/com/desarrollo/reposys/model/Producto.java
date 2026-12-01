@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.OffsetDateTime;
 
 /**
  * Producto que se vende (pastel, docena de galletas...). Su receta indica los
@@ -17,6 +18,12 @@ public class Producto {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "creado_en", insertable = false, updatable = false)
+    private OffsetDateTime creadoEn;
+
+    @Column(name = "actualizado_en", insertable = false, updatable = false)
+    private OffsetDateTime actualizadoEn;
 
     @Column(nullable = false, unique = true, length = 120)
     private String nombre;
@@ -60,6 +67,8 @@ public class Producto {
     }
 
     public Long getId() { return id; }
+    public OffsetDateTime getCreadoEn() { return creadoEn; }
+    public OffsetDateTime getActualizadoEn() { return actualizadoEn; }
     public void setId(Long id) { this.id = id; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
