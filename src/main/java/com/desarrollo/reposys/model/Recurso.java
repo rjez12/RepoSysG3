@@ -2,7 +2,6 @@ package com.desarrollo.reposys.model;
 
 import jakarta.persistence.*;
 
-/** Recurso compartido de producción, por ejemplo "Horno 1". */
 @Entity
 @Table(name = "recursos")
 public class Recurso {

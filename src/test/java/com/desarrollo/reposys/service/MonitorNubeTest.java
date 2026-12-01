@@ -11,7 +11,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Ciclo de vida y concurrencia del hilo de sincronización, con un trabajo simulado. */
 class MonitorNubeTest {
 
     private MonitorNube monitor;

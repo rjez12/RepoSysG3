@@ -1,6 +1,6 @@
 package com.desarrollo.reposys.model;
 
-/** Las existencias y recetas se guardan siempre en la unidad base para evitar conversiones. */
+/** Existencias y recetas en unidades base. */
 public enum UnidadMedida {
     GRAMO("g"),
     MILILITRO("ml"),

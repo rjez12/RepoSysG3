@@ -1,6 +1,4 @@
--- Datos ilustrativos solo para desarrollo. Ejecutar después de abrir la app una vez (Flyway).
--- Base central en Supabase: deje la línea siguiente (las tablas viven en el esquema reposys).
--- Base local en el esquema public: no hace daño, reposys no existe y se usa public.
+-- Datos de desarrollo. Cargar después de aplicar Flyway.
 SET search_path TO reposys, public;
 -- Mismos nombres que crea la aplicación al arrancar (RecursoService), para no duplicar hornos.
 INSERT INTO recursos(nombre,tipo) VALUES
@@ -52,10 +50,7 @@ SELECT v.nombre, v.telefono, v.direccion FROM (VALUES
 ) AS v(nombre,telefono,direccion)
 WHERE NOT EXISTS (SELECT 1 FROM clientes c WHERE c.telefono = v.telefono);
 
--- Un pedido por estado. El cliente se enlaza por teléfono y cada pedido lleva un producto
--- distinto (por posición en el catálogo). Las fechas son relativas a hoy para que la agenda
--- siempre tenga entregas próximas. Los pedidos confirmados o en producción de este script
--- no tienen tareas de horno: para probar la planificación, registre y confirme uno nuevo.
+-- Pedidos de ejemplo con fechas relativas y sin tareas de horno.
 INSERT INTO pedidos(cliente_id,fecha_registro,fecha_entrega,estado,notas)
 SELECT c.id, now(), date_trunc('day', now()) + x.dias * interval '1 day' + interval '10 hours 30 minutes',
        x.estado, 'RepoSys demo ' || x.codigo
@@ -76,8 +71,7 @@ CROSS JOIN LATERAL (SELECT id, precio_venta FROM productos ORDER BY id
 WHERE p.notas LIKE 'RepoSys demo %'
 AND NOT EXISTS (SELECT 1 FROM detalles_pedido d WHERE d.pedido_id = p.id);
 
--- Anticipo del 50 % en los activos; los entregados quedan pagados por completo
--- (la aplicación no permite entregar con saldo). Los cancelados no tienen pagos.
+-- Activos con anticipo, entregados pagados y cancelados sin pago.
 INSERT INTO pagos(pedido_id,fecha,monto,metodo,referencia)
 SELECT p.id, now(),
        CASE WHEN p.estado = 'ENTREGADO' THEN t.total ELSE round(t.total / 2, 2) END,

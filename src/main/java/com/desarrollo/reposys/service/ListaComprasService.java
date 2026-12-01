@@ -9,10 +9,7 @@ import com.desarrollo.reposys.model.Ingrediente;
 import java.math.BigDecimal;
 import java.util.*;
 
-/**
- * Genera la lista de compras: lo que piden los pedidos PENDIENTES (aún no descontados)
- * más lo necesario para volver al stock mínimo.
- */
+/** Cubre pedidos pendientes y repone el stock mínimo. */
 public class ListaComprasService {
 
     private final PedidoDAO pedidoDAO = new PedidoDAO();
@@ -28,7 +25,6 @@ public class ListaComprasService {
             List<ItemCompra> lista = new ArrayList<>();
             for (Ingrediente i : ingredienteDAO.listarActivos(em)) {
                 BigDecimal req = requerido.getOrDefault(i.getId(), BigDecimal.ZERO);
-                // Comprar lo necesario para cubrir pedidos y quedar en el mínimo
                 BigDecimal comprar = req.add(i.getStockMinimo()).subtract(i.getStockActual());
                 if (comprar.signum() > 0) {
                     lista.add(new ItemCompra(i, req, i.getStockActual(), comprar));

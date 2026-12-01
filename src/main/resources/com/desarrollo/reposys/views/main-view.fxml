@@ -14,10 +14,6 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<!--
-  Los atajos Ctrl+1 … Ctrl+8 de los módulos se registran en la escena desde MainController,
-  porque la barra lateral ya cumple la función de un menú "Módulos".
--->
 <BorderPane fx:id="raiz" styleClass="ventana" xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.desarrollo.reposys.controller.MainController">
     <top>

@@ -20,7 +20,7 @@ public class ClienteDAO extends GenericDAO<Cliente, Long> {
                 .getResultList();
     }
 
-    /** Teléfono exacto, ignorando espacios y guiones (8888-1234 = 8888 1234 = 88881234). */
+    /** Coincide por teléfono normalizado. */
     public java.util.Optional<Cliente> buscarPorTelefono(EntityManager em, String telefono) {
         String digitos = telefono == null ? "" : telefono.replaceAll("[^0-9+]", "");
         return em.createQuery("""

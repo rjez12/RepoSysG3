@@ -7,11 +7,7 @@ import com.desarrollo.reposys.service.MonitorNube;
 import com.desarrollo.reposys.service.VinculoNube;
 import com.desarrollo.reposys.util.Config;
 
-/**
- * Una sola instancia de la integración con Supabase para toda la aplicación:
- * así el token de sesión se reutiliza y la importación manual y el monitor en
- * segundo plano comparten el mismo candado (ImportacionService es synchronized).
- */
+/** La importación manual y el monitor comparten sesión y servicio. */
 final class ServiciosNube {
 
     private static SupabaseApiClient cliente;
@@ -21,7 +17,6 @@ final class ServiciosNube {
     private ServiciosNube() {
     }
 
-    /** Un solo cliente HTTP (y una sola sesión) para toda la aplicación. */
     private static synchronized SupabaseApiClient cliente() {
         if (cliente == null) {
             cliente = SupabaseApiClient.desdeConfiguracion();
@@ -29,10 +24,9 @@ final class ServiciosNube {
         return cliente;
     }
 
-    /** Se crea la primera vez que se usa; si falta configuración lanza SupabaseException. */
     private static VinculoNube vinculo;
 
-    /** Un solo candado de vínculo: se comprueba una vez y lo comparten importación y catálogo. */
+    /** Importación y catálogo comparten el vínculo. */
     private static synchronized VinculoNube vinculo() {
         if (vinculo == null) {
             vinculo = new VinculoNube(cliente());
@@ -49,7 +43,7 @@ final class ServiciosNube {
 
     private static MonitorNube monitor;
 
-    /** Monitor de sincronización automática (intervalo: REPOSYS_SYNC_SEGUNDOS, 30 por defecto). */
+    /** Intervalo REPOSYS_SYNC_SEGUNDOS. Por defecto, 30 s. */
     static synchronized MonitorNube monitor() {
         if (monitor == null) {
             long segundos = 30;
@@ -63,7 +57,6 @@ final class ServiciosNube {
         return monitor;
     }
 
-    /** Al cerrar la aplicación: termina la vuelta en curso y detiene el hilo. */
     static synchronized void detenerMonitor() {
         if (monitor != null) {
             monitor.detener();
@@ -77,10 +70,6 @@ final class ServiciosNube {
         return catalogo;
     }
 
-    /**
-     * Publica el catálogo sin bloquear la interfaz. Llamarlo después de guardar o desactivar
-     * un producto (pantalla Productos y recetas) para que el formulario web quede al día.
-     */
     static void publicarCatalogoEnSegundoPlano() {
         if (!com.desarrollo.reposys.util.Config.supabaseConfigurado()) {
             return;
@@ -96,7 +85,6 @@ final class ServiciosNube {
         hilo.start();
     }
 
-    /** Sincroniza el estado de un pedido web sin molestar al usuario si la nube no responde. */
     static void sincronizarEstadoEnSegundoPlano(Long pedidoLocalId) {
         if (!com.desarrollo.reposys.util.Config.supabaseConfigurado()) {
             return; // equipo sin nube configurada: trabaja sólo con pedidos de mostrador
@@ -105,7 +93,7 @@ final class ServiciosNube {
             try {
                 importacion().sincronizarEstado(pedidoLocalId);
             } catch (RuntimeException e) {
-                // El monitor vuelve a intentarlo; un fallo de red no debe interrumpir el trabajo
+                // El monitor reintenta la sincronización.
                 System.err.println("No se pudo sincronizar el pedido #" + pedidoLocalId + " con la web: "
                         + e.getMessage());
             }

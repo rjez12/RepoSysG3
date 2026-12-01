@@ -35,11 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Pedidos con dos vistas sobre los mismos datos:
- * «Tablero» (taller: una columna por estado) y «Lista» (despacho: tabla).
- * La ficha lateral y la selección se comparten entre ambas.
- */
+/** Lista y tablero comparten la selección. */
 public class PedidosController {
 
     private static final List<EstadoPedido> ESTADOS_ACTIVOS = List.of(
@@ -47,7 +43,6 @@ public class PedidosController {
     private static final List<EstadoPedido> ESTADOS_CERRADOS = List.of(
             EstadoPedido.ENTREGADO, EstadoPedido.CANCELADO);
 
-    /** Catálogos que necesita el diálogo, consultados juntos en segundo plano. */
     private record Catalogos(List<Cliente> clientes, List<Producto> productos, Pedido pedido) {
     }
 
@@ -120,9 +115,8 @@ public class PedidosController {
         cargar(null);
     }
 
-    // ------------------------------------------------------------------ API para otras vistas
+    // API para otras vistas
 
-    /** Llamado desde Inicio («Ver pedido»): selecciona el pedido cuando los datos estén listos. */
     public void seleccionarPedido(Long id) {
         if (pedidos.stream().anyMatch(p -> p.id().equals(id))) {
             seleccionarPorId(id);
@@ -131,7 +125,7 @@ public class PedidosController {
         }
     }
 
-    // ------------------------------------------------------------------ Acciones de la barra
+    // Acciones de la barra
 
     @FXML
     void nuevoPedido() {
@@ -151,7 +145,6 @@ public class PedidosController {
         abrirDialogo(seleccionado.id());
     }
 
-    /** Lo llama la ventana principal cuando el monitor trae pedidos web nuevos. */
     void recargar() {
         actualizar();
     }
@@ -167,7 +160,7 @@ public class PedidosController {
         if (seleccionado == null || nuevo == null) {
             return;
         }
-        // Confirmar descuenta insumos y reserva horno: siempre se revisa antes en el diálogo
+        // Verificar antes de reservar horno y descontar insumos.
         if (nuevo == EstadoPedido.CONFIRMADO) {
             verificar();
             return;
@@ -194,7 +187,6 @@ public class PedidosController {
                 });
     }
 
-    /** Revisa insumos y horario en segundo plano y muestra el diálogo de confirmación. */
     @FXML
     private void verificar() {
         if (seleccionado == null) {
@@ -223,13 +215,12 @@ public class PedidosController {
         }
     }
 
-    // ------------------------------------------------------------------ Carga de datos
+    // Carga de datos
 
     private void cargar(Long idAMantener) {
         cargar(idAMantener, false);
     }
 
-    /** Consulta en segundo plano y vuelve a dibujar ambas vistas conservando la selección. */
     private void cargar(Long idAMantener, boolean resaltar) {
         if (idAMantener != null && idPorSeleccionar == null) {
             idPorSeleccionar = idAMantener;
@@ -271,7 +262,7 @@ public class PedidosController {
         return estados;
     }
 
-    // ------------------------------------------------------------------ Tablero
+    // Tablero
 
     private void dibujar(List<EstadoPedido> estados) {
         tarjetas.clear();
@@ -364,7 +355,7 @@ public class PedidosController {
         return l;
     }
 
-    // ------------------------------------------------------------------ Lista (despacho)
+    // Lista (despacho)
 
     private void configurarTabla() {
         colEntrega.setCellValueFactory(c -> new SimpleStringProperty(Formato.entrega(c.getValue().fechaEntrega())));
@@ -403,7 +394,7 @@ public class PedidosController {
         vista.setManaged(visible);
     }
 
-    // ------------------------------------------------------------------ Selección y ficha
+    // Selección y ficha
 
     private boolean seleccionarPorId(Long id) {
         Optional<ResumenPedido> p = pedidos.stream().filter(x -> x.id().equals(id)).findFirst();
@@ -471,9 +462,8 @@ public class PedidosController {
         btnEditar.setDisable(ocupado || seleccionado == null);
     }
 
-    // ------------------------------------------------------------------ Diálogo nuevo / editar
+    // Diálogo nuevo / editar
 
-    /** Consulta clientes, productos y (si se edita) el pedido completo; luego abre el diálogo. */
     private void abrirDialogo(Long pedidoId) {
         ocupado(true);
         Tareas.enSegundoPlano("catalogos-pedido",

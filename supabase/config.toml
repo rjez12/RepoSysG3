@@ -1,7 +1,4 @@
-# Configuración para desplegar con la CLI de Supabase (npx supabase functions deploy).
-# Ambas funciones validan su propio acceso, así que no exigen JWT de Supabase:
-#   consultar-estado → es pública (sólo devuelve estado, producto y fecha)
-#   notificar-listo  → exige la cabecera x-reposys-secreto del Database Webhook
+# Consulta pública y webhook autenticado con x-reposys-secreto.
 
 [functions.consultar-estado]
 verify_jwt = false

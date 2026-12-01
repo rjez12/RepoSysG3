@@ -26,14 +26,13 @@ public class ReposysApplication extends Application {
         stage.show();
     }
 
-    /** Conecta (y crea las tablas) antes de mostrar la ventana; si falla, explica cómo configurarlo. */
     private void verificarConexion() {
         try {
             JPAUtil.getEntityManagerFactory();
             new RecursoService().crearRecursosPorDefecto();
         } catch (Exception e) {
             String causa = causaRaiz(e);
-            // El motivo siempre queda en la consola; la traza completa sólo con -Dreposys.debug=true
+            // Usar -Dreposys.debug=true para ver la traza completa.
             System.err.println("No se pudo conectar a la base de datos: " + causa);
             if (Boolean.getBoolean("reposys.debug")) {
                 e.printStackTrace();
@@ -55,7 +54,6 @@ public class ReposysApplication extends Application {
         }
     }
 
-    /** El mensaje más específico: el de la excepción más profunda (p. ej. "password authentication failed"). */
     static String causaRaiz(Throwable e) {
         Throwable t = e;
         while (t.getCause() != null && t.getCause() != t) {
@@ -75,7 +73,7 @@ public class ReposysApplication extends Application {
 
     @Override
     public void stop() {
-        // Primero el hilo de sincronización (termina su vuelta), después la base de datos
+        // Detener la sincronización antes de cerrar la base.
         com.desarrollo.reposys.controller.MainController.cerrarServiciosNube();
         JPAUtil.cerrar();
     }

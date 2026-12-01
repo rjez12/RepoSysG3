@@ -4,10 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/**
- * Bloque de trabajo programado para un pedido. Si usa un recurso (horno),
- * ese recurso queda reservado entre {@code inicio} y {@code fin}.
- */
 @Entity
 @Table(name = "tareas_produccion",
         indexes = @Index(name = "idx_tarea_recurso_horario", columnList = "recurso_id, inicio, fin"))

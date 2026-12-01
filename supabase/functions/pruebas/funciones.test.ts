@@ -1,4 +1,4 @@
-// Pruebas de la lógica de las Edge Functions. Ejecutar con Node 22.6+ (TypeScript nativo):
+// Pruebas de funciones. Requieren Node 22.6+.
 //   node --test supabase/functions/pruebas/funciones.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ test("elige Gmail si están sus secretos, si no Resend, si no ninguno", () => {
   assert.deepEqual(elegirProveedor(env({})), { tipo: "ninguno" });
 });
 
-// ------------------------------------------------------------------ consultar-estado
+// consultar-estado
 
 const FILA = {
   estado: "LISTO", producto: "Tarta de fresa", cantidad: 2,
@@ -69,7 +69,7 @@ test("consultar-estado responde al preflight CORS y a errores de la base", async
   assert.equal(caida.status, 502);
 });
 
-// ------------------------------------------------------------------ notificar-listo
+// notificar-listo
 
 function pedido(cambios: Partial<FilaPedido> = {}): FilaPedido {
   return {

@@ -9,7 +9,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Candado que impide que dos bases distintas sincronicen con el mismo proyecto de Supabase. */
 class VinculoNubeTest {
 
     private static final String MI_BASE = "11111111-aaaa-4bbb-8ccc-000000000001";
@@ -42,7 +41,7 @@ class VinculoNubeTest {
 
     @Test
     void siOtraComputadoraGanaElVinculoAlMismoTiempoSeRespeta() {
-        // Al leer no había vínculo, pero entre la lectura y el INSERT otra base lo reclamó
+        // Simular que otra base reclama el vínculo primero.
         AtomicInteger lecturas = new AtomicInteger();
         VinculoNube vinculo = new VinculoNube(() -> MI_BASE,
                 () -> lecturas.getAndIncrement() == 0 ? Optional.empty() : Optional.of(OTRA_BASE),
@@ -69,7 +68,7 @@ class VinculoNubeTest {
         VinculoNube vinculo = new VinculoNube(() -> MI_BASE,
                 () -> Optional.ofNullable(enLaNube.get()), id -> { });
         assertThrows(SupabaseException.class, vinculo::asegurar);
-        // Un administrador borra el vínculo viejo: en la siguiente vuelta se recupera solo
+        // Simular el restablecimiento del vínculo.
         enLaNube.set(MI_BASE);
         assertDoesNotThrow(vinculo::asegurar);
     }

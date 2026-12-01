@@ -1,15 +1,4 @@
-// Genera web/config.js a partir de variables de entorno. Lo ejecuta Vercel al publicar
-// (ver vercel.json), así la URL y la clave no viven en el repositorio.
-//
-// Variables (Vercel → Project → Settings → Environment Variables):
-//   REPOSYS_SUPABASE_URL        obligatoria, p. ej. https://xxxx.supabase.co
-//   REPOSYS_SUPABASE_ANON_KEY   obligatoria, la clave publishable / anon (es pública)
-//   REPOSYS_NEGOCIO             opcional, nombre visible
-//   REPOSYS_TELEFONO_NEGOCIO    opcional
-//   REPOSYS_HORA_APERTURA       opcional, "07:00"
-//   REPOSYS_HORA_CIERRE         opcional, "18:00"
-//
-// Uso local:  node web/generar-config.mjs
+// Vercel genera config.js con la URL y la clave pública de Supabase.
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

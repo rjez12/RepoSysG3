@@ -28,16 +28,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Inicio: vitrina con la entrega más próxima, indicadores y agenda.
- * Las consultas corren en segundo plano; si fallan, los datos se muestran como «No disponible»
- * para que un cero nunca parezca un valor confirmado.
- */
+/** Si falla la consulta, muestra «No disponible». */
 public class InicioController {
 
     private static final TipoCambioApiClient API = new TipoCambioApiClient();
 
-    /** Datos del resumen, consultados juntos en un solo hilo. */
     private record Resumen(List<ResumenPedido> pendientes, int bajoMinimo) {
     }
 
@@ -73,7 +68,6 @@ public class InicioController {
         colEstado.setCellFactory(Estilos.celdaEstado());
         colSaldo.setCellValueFactory(c -> new SimpleStringProperty(Formato.cordobas(c.getValue().saldo())));
 
-        // Doble clic o Enter en la agenda abren el pedido
         tablaProximos.setRowFactory(t -> {
             TableRow<ResumenPedido> fila = new TableRow<>();
             fila.setOnMouseClicked(e -> {
@@ -93,7 +87,6 @@ public class InicioController {
         cargarTipoCambio();
     }
 
-    /** Lo llama la ventana principal cuando el monitor trae pedidos web nuevos. */
     void recargar() {
         cargarResumen();
     }

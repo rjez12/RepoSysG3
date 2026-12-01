@@ -17,7 +17,6 @@ public final class Alertas {
         mostrar(Alert.AlertType.WARNING, "Atención", mensaje);
     }
 
-    /** Muestra el mensaje de una regla de negocio tal cual; los errores técnicos, resumidos. */
     public static void error(Throwable e) {
         if (e instanceof ReglaNegocioException) {
             advertencia(e.getMessage());
@@ -43,7 +42,7 @@ public final class Alertas {
         a.showAndWait();
     }
 
-    /** Los mensajes largos (resúmenes, motivos de rechazo) se ajustan en vez de cortarse con "…". */
+    /** Ajusta el texto largo al ancho de la alerta. */
     private static void ajustarTamano(Alert a) {
         a.getDialogPane().setPrefWidth(560);
         a.getDialogPane().setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);

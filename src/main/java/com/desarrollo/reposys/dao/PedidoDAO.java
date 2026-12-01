@@ -18,10 +18,7 @@ public class PedidoDAO extends GenericDAO<Pedido, Long> {
         super(Pedido.class);
     }
 
-    /**
-     * Pedido con detalles, productos, recetas y pagos ya cargados.
-     * Se hace en varias consultas porque Hibernate no permite JOIN FETCH de dos listas a la vez.
-     */
+    /** Hibernate requiere consultas separadas para cargar ambas listas. */
     public Optional<Pedido> buscarCompleto(EntityManager em, Long id) {
         Optional<Pedido> pedido = em.createQuery("""
                         SELECT p FROM Pedido p
@@ -42,7 +39,6 @@ public class PedidoDAO extends GenericDAO<Pedido, Long> {
         return pedido;
     }
 
-    /** Pedido local que proviene de ese pedido web, si ya fue importado. */
     public Optional<Pedido> buscarPorCodigoWeb(EntityManager em, String codigoWeb) {
         return em.createQuery("SELECT p FROM Pedido p WHERE p.codigoWeb = :c", Pedido.class)
                 .setParameter("c", codigoWeb)
@@ -50,7 +46,6 @@ public class PedidoDAO extends GenericDAO<Pedido, Long> {
                 .findFirst();
     }
 
-    /** Estado local de varios pedidos a la vez (id → estado). */
     public java.util.Map<Long, EstadoPedido> estadosPorIds(EntityManager em, Collection<Long> ids) {
         if (ids.isEmpty()) {
             return java.util.Map.of();
@@ -71,7 +66,7 @@ public class PedidoDAO extends GenericDAO<Pedido, Long> {
                 .getResultList();
     }
 
-    /** Pedidos en los estados dados con detalles y recetas cargados (para lista de compras). */
+    /** Carga detalles y recetas para la lista de compras. */
     public List<Pedido> listarConDetalles(EntityManager em, Collection<EstadoPedido> estados) {
         List<Pedido> pedidos = em.createQuery("""
                         SELECT DISTINCT p FROM Pedido p

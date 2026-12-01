@@ -5,11 +5,7 @@ import javafx.concurrent.Task;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
-/**
- * Ejecuta consultas que pueden bloquear (BD, HTTP) fuera del hilo de JavaFX,
- * con el mismo patrón Task + hilo daemon que ya usa el tipo de cambio.
- * Los callbacks se ejecutan de vuelta en el hilo de JavaFX.
- */
+/** Ejecuta el trabajo fuera de JavaFX y devuelve allí el resultado. */
 public final class Tareas {
 
     private Tareas() {

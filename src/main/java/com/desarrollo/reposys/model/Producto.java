@@ -7,10 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.time.OffsetDateTime;
 
-/**
- * Producto que se vende (pastel, docena de galletas...). Su receta indica los
- * ingredientes necesarios para UNA unidad del producto.
- */
+/** La receta corresponde a una unidad. */
 @Entity
 @Table(name = "productos")
 public class Producto {

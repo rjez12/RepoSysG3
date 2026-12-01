@@ -24,10 +24,9 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 
-/** Pagos: cuenta de cada pedido, historial de abonos y registro de nuevos pagos. */
 public class PagosController {
 
-    /** Los cancelados no reciben pagos; los entregados se listan para consultar su historial. */
+    /** Los pedidos entregados conservan su historial de pagos. */
     private static final EnumSet<EstadoPedido> ESTADOS = EnumSet.complementOf(EnumSet.of(EstadoPedido.CANCELADO));
 
     @FXML private VBox raiz;
@@ -97,7 +96,6 @@ public class PagosController {
         cargar(null);
     }
 
-    /** Llamado desde la ficha de Pedidos: muestra la cuenta de ese pedido. */
     public void seleccionarPedido(Long id) {
         chkSoloSaldo.setSelected(false); // que aparezca aunque ya esté pagado
         if (pedidos.isEmpty()) {

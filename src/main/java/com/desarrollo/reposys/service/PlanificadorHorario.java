@@ -12,14 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-/**
- * Algoritmo de búsqueda de horario, SIN base de datos (se puede probar con JUnit).
- *
- * Busca hacia atrás desde la hora de entrega el bloque más tardío posible en el que:
- *  - la preparación y el horneado caben dentro de la jornada de un mismo día,
- *  - algún horno está libre durante el horneado,
- *  - todo termina al menos {@code margenEntrega} antes de la entrega.
- */
+/** Busca el último hueco que respete la jornada y el margen de entrega. */
 public class PlanificadorHorario {
 
     /** Intervalo [inicio, fin) ocupado. */
@@ -29,7 +22,7 @@ public class PlanificadorHorario {
         }
     }
 
-    /** Resultado: preparación en [inicioPreparacion, inicioHorno), horno en [inicioHorno, fin). */
+    /** Preparación y horno usan intervalos semiabiertos. */
     public record Bloque(LocalDateTime inicioPreparacion, LocalDateTime inicioHorno, LocalDateTime fin, Long hornoId) {
     }
 
@@ -55,7 +48,6 @@ public class PlanificadorHorario {
         this.esFeriado = esFeriado;
     }
 
-    /** Configuración por defecto del negocio: 7:00 a 18:00, saltos de 15 min, 30 min de margen. */
     public static PlanificadorHorario porDefecto() {
         return new PlanificadorHorario(LocalTime.of(7, 0), LocalTime.of(18, 0), 15, 30, 7,
                 new FeriadosApiClient()::esFeriado);
@@ -69,10 +61,7 @@ public class PlanificadorHorario {
         return (int) Duration.between(apertura, cierre).toMinutes();
     }
 
-    /**
-     * @param ocupacionPorHorno id de cada horno disponible → intervalos ya reservados
-     *                          (un horno sin reservas debe aparecer con lista vacía).
-     */
+    /** Incluir los hornos libres con una lista de reservas vacía. */
     public Optional<Bloque> buscarBloque(LocalDateTime entrega, LocalDateTime ahora,
                                          int minutosPreparacion, int minutosHorno,
                                          Map<Long, List<Intervalo>> ocupacionPorHorno) {
@@ -117,7 +106,6 @@ public class PlanificadorHorario {
         return Optional.empty();
     }
 
-    /** Próximas horas de entrega (dentro de la jornada) en las que el pedido sí cabe. */
     public List<LocalDateTime> alternativas(LocalDateTime entregaDeseada, LocalDateTime ahora,
                                             int minutosPreparacion, int minutosHorno,
                                             Map<Long, List<Intervalo>> ocupacionPorHorno, int cantidad) {

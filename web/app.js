@@ -29,7 +29,7 @@
     let catalogo = [];
     const dinero = new Intl.NumberFormat("es-NI", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    // ---------------------------------------------------------------- Arranque
+    // Arranque
 
     function iniciar() {
         if (!cfg || !cfg.supabaseUrl || cfg.supabaseUrl.includes("TU-PROYECTO")) {
@@ -72,7 +72,7 @@
         }, extra || {});
     }
 
-    // ---------------------------------------------------------------- Catálogo
+    // Catálogo
 
     async function cargarCatalogo() {
         const select = $("producto");
@@ -119,7 +119,7 @@
             : "—";
     }
 
-    // ---------------------------------------------------------------- Fecha y hora
+    // Fecha y hora
 
     function prepararFechaYHora() {
         const hora = $("hora");
@@ -135,7 +135,7 @@
             }
             hora.appendChild(op);
         }
-        // Primer día posible: mañana, o pasado mañana si ya no alcanza el día de anticipación
+        // Aplicar la anticipación mínima a la última hora disponible.
         const minimo = new Date(Date.now() + ANTICIPACION_MS);
         const ultimoHorario = new Date(minimo);
         ultimoHorario.setHours(hc, mc, 0, 0);
@@ -165,7 +165,7 @@
         return new Date(a, mes - 1, d, hh, mm, 0, 0); // hora local del cliente
     }
 
-    // ---------------------------------------------------------------- Validación
+    // Validación
 
     function validar() {
         let ok = true;
@@ -216,7 +216,7 @@
         $(id).removeAttribute("aria-invalid");
     }
 
-    // ---------------------------------------------------------------- Envío
+    // Envío
 
     async function enviar(evento) {
         evento.preventDefault();
@@ -302,7 +302,7 @@
         a.hidden = false;
     }
 
-    // ---------------------------------------------------------------- Confirmación
+    // Confirmación
 
     function mostrarConfirmacion(pedido, producto) {
         guardarUltimoCodigo(pedido.codigo);
@@ -358,7 +358,7 @@
         }
     }
 
-    // ---------------------------------------------------------------- Consulta
+    // Consulta
 
     async function consultar(evento) {
         evento.preventDefault();
@@ -418,7 +418,7 @@
         return d;
     }
 
-    // ---------------------------------------------------------------- Recordar el último código
+    // Recordar el último código
 
     function guardarUltimoCodigo(codigo) {
         try { localStorage.setItem("reposys.ultimoCodigo", codigo); } catch (e) { /* modo privado */ }

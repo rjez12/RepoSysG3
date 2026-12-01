@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Properties;
 
-/** Configuración externa de la aplicación, con variables de entorno prioritarias. */
 public final class Config {
 
     private static final String ARCHIVO = "config.properties";

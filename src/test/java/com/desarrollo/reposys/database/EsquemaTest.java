@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Elección del esquema de la base y candado contra exponer datos en Supabase. */
 class EsquemaTest {
 
     private static final String LOCAL = "jdbc:postgresql://localhost:5432/reposys";

@@ -17,10 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Prueba el cliente contra un servidor HTTP local que imita a Supabase
- * (Auth + PostgREST), sin internet ni credenciales reales.
- */
+/** Usa un servidor HTTP local. */
 class SupabaseApiClientTest {
 
     private static final String CLAVE = "clave-anon-de-prueba";

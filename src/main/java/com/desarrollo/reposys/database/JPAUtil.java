@@ -12,14 +12,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/**
- * Punto único de acceso a la base de datos.
- *
- * Los servicios NO abren ni cierran EntityManager a mano: usan
- * {@link #transaccion(Function)} para operaciones que escriben y
- * {@link #consulta(Function)} para lecturas. Así una regla de negocio que toca
- * varias tablas (por ejemplo, confirmar un pedido) queda en una sola transacción.
- */
 public final class JPAUtil {
 
     private static final String UNIDAD_PERSISTENCIA = "reposysPU";
@@ -44,14 +36,11 @@ public final class JPAUtil {
             config.put("hibernate.default_schema", esquema);
             Flyway.configure(JPAUtil.class.getClassLoader())
                     .dataSource(url, user, password)
-                    // Flyway crea el esquema si no existe y guarda en él su historial
                     .schemas(esquema)
                     .defaultSchema(esquema)
-                    // La carpeta lleva guion a propósito: así no es un "paquete" del módulo y
-                    // el sistema de módulos de Java no le oculta los archivos .sql a Flyway.
+                    // El guion permite que Flyway encuentre el SQL en el módulo.
                     .locations("classpath:db/migraciones-sql")
-                    // Una base creada antes por Hibernate se adopta como versión 0, así V1 (idempotente)
-                    // también corre en ella y agrega las columnas de auditoría y versión que faltan.
+                    // Flyway adopta las bases previas a partir de la versión 0.
                     .baselineOnMigrate(true)
                     .baselineVersion("0")
                     .load()
@@ -65,13 +54,7 @@ public final class JPAUtil {
         return emf;
     }
 
-    /**
-     * Esquema donde viven las tablas del negocio (REPOSYS_DB_SCHEMA; "public" si no se indica).
-     *
-     * <p>En Supabase NUNCA puede ser "public": Supabase publica ese esquema en su API REST y,
-     * con la clave anon que va en el formulario web, cualquiera podría leer clientes y pagos.
-     * Por eso, si la URL apunta a Supabase, se exige un esquema propio (p. ej. "reposys").</p>
-     */
+    /** Supabase requiere un esquema propio para los datos del negocio. */
     static String esquemaPara(String url, String variable) {
         String esquema = variable == null || variable.isBlank() ? "public" : variable.trim().toLowerCase();
         if (!esquema.matches("[a-z_][a-z0-9_]{0,62}")) {
@@ -85,7 +68,6 @@ public final class JPAUtil {
         return esquema;
     }
 
-    /** Permite que cada integrante use su propia contraseña sin editar persistence.xml. */
     private static Map<String, String> sobrescrituras;
 
     private static Map<String, String> sobrescriturasDesdeEntorno() {
@@ -105,7 +87,6 @@ public final class JPAUtil {
         }
     }
 
-    /** Ejecuta un bloque de lectura y devuelve su resultado. */
     public static <T> T consulta(Function<EntityManager, T> bloque) {
         EntityManager em = getEntityManagerFactory().createEntityManager();
         try {
@@ -115,7 +96,6 @@ public final class JPAUtil {
         }
     }
 
-    /** Ejecuta un bloque dentro de una transacción; hace rollback si algo falla. */
     public static <T> T transaccion(Function<EntityManager, T> bloque) {
         EntityManager em = getEntityManagerFactory().createEntityManager();
         EntityTransaction tx = em.getTransaction();

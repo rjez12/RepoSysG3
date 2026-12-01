@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/** Capacidad de producción: reserva de hornos y tareas programadas. */
 public class PlanificacionService {
 
     private final RecursoDAO recursoDAO = new RecursoDAO();
@@ -27,10 +26,7 @@ public class PlanificacionService {
                 .setEstado(estado));
     }
 
-    /**
-     * Propone las tareas (aún sin guardar) para el pedido. Requiere detalles y productos cargados.
-     * Se ejecuta dentro de la transacción del llamador.
-     */
+    /** Propone tareas en la transacción del llamador. */
     ResultadoPlanificacion planificar(EntityManager em, Pedido pedido, LocalDateTime ahora) {
         int minutosPreparacion = 0;
         int minutosHorno = 0;

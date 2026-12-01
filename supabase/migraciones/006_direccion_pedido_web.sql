@@ -1,6 +1,6 @@
 begin;
 
--- Los pedidos anteriores y el formulario de la versión anterior pueden omitirla.
+-- La columna admite pedidos anteriores sin dirección.
 alter table public.pedidos_en_linea
     add column direccion varchar(200)
     constraint ck_pedido_web_direccion check (char_length(btrim(direccion)) >= 1);

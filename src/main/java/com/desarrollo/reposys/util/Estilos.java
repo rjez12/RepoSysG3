@@ -8,13 +8,11 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.util.Callback;
 
-/** Piezas visuales reutilizables que dependen de los datos (píldoras de estado). */
 public final class Estilos {
 
     private Estilos() {
     }
 
-    /** Clase CSS de un estado: EN_PRODUCCION → "estado-en_produccion". */
     public static String claseEstado(EstadoPedido estado) {
         return "estado-" + estado.name().toLowerCase();
     }
@@ -44,7 +42,6 @@ public final class Estilos {
         };
     }
 
-    /** Celda de tabla que muestra el estado como píldora de color. */
     public static <S> Callback<TableColumn<S, EstadoPedido>, TableCell<S, EstadoPedido>> celdaEstado() {
         return columna -> new TableCell<>() {
             @Override

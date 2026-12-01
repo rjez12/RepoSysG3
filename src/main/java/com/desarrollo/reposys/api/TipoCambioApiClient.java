@@ -12,16 +12,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-/**
- * Consume la API pública y gratuita de ExchangeRate-API (sin clave):
- * GET https://open.er-api.com/v6/latest/USD  →  { "result": "success", "rates": { "NIO": 36.6, ... } }
- *
- * Se usa para mostrar precios y costos también en dólares, y para registrar compras
- * de ingredientes pagadas en US$. Si no hay internet devuelve un valor de respaldo,
- * así la aplicación nunca deja de funcionar por culpa de la API.
- *
- * Bloquea el hilo: desde la interfaz llamarlo dentro de un javafx.concurrent.Task.
- */
+/** Consulta NIO por USD con respaldo sin conexión. Ejecutar en segundo plano. */
 public class TipoCambioApiClient {
 
     private static final String URL = "https://open.er-api.com/v6/latest/USD";

@@ -1,11 +1,4 @@
-// Lógica de la Edge Function notificar-listo, sin dependencias de Deno (probada con Node).
-//
-// La invoca un Database Webhook de Supabase en INSERT y UPDATE de pedidos_en_linea y envía
-// uno de dos correos al cliente (si dejó su correo):
-//   - "recibido": cuando el cliente acaba de hacer el pedido (INSERT)
-//   - "listo":    cuando el pedido PASA a LISTO (UPDATE)
-// Cada aviso se envía una sola vez (columnas notificado_recibido_en / notificado_listo_en).
-// El nombre de la función se conserva para no tener que reconfigurar el webhook.
+// Avisos de pedido recibido y listo.
 
 export interface FilaPedido {
   id: number;
@@ -21,7 +14,6 @@ export interface FilaPedido {
   notificado_recibido_en?: string | null;
 }
 
-/** Cuerpo que envía el Database Webhook de Supabase. */
 export interface EventoWebhook {
   type: "INSERT" | "UPDATE" | "DELETE";
   table: string;
@@ -52,11 +44,7 @@ export type Proveedor =
   | { tipo: "resend"; apiKey: string }
   | { tipo: "ninguno" };
 
-/**
- * Gmail tiene prioridad si están sus dos secretos (envía a cualquier correo sin dominio
- * propio); si no, Resend. La contraseña de aplicación de Google se muestra con espacios
- * ("abcd efgh ijkl mnop"): se quitan para que funcione tal cual se copie.
- */
+/** Gmail tiene prioridad. Se quitan espacios de la contraseña de aplicación. */
 export function elegirProveedor(env: (nombre: string) => string | undefined): Proveedor {
   const usuario = env("GMAIL_USUARIO")?.trim();
   const contrasena = env("GMAIL_CONTRASENA_APP")?.replace(/\s+/g, "");
@@ -70,7 +58,6 @@ export function elegirProveedor(env: (nombre: string) => string | undefined): Pr
   return { tipo: "ninguno" };
 }
 
-/** Qué aviso corresponde a este evento, o null si ninguno. */
 export function tipoDeAviso(evento: EventoWebhook): TipoAviso | null {
   const nuevo = evento.record;
   if (evento.table !== "pedidos_en_linea" || nuevo === null || !nuevo.correo) {
@@ -152,7 +139,7 @@ export async function procesar(req: Request, deps: Dependencias): Promise<Respon
   if (req.method !== "POST") {
     return json(405, { error: "Use POST." });
   }
-  // La función no verifica JWT: el webhook se autentica con un secreto propio
+  // Autenticar el webhook con su secreto.
   if (!deps.secreto || req.headers.get("x-reposys-secreto") !== deps.secreto) {
     return json(401, { error: "No autorizado." });
   }
@@ -170,7 +157,7 @@ export async function procesar(req: Request, deps: Dependencias): Promise<Respon
   try {
     await deps.enviar(armarCorreo(pedido, deps.negocio, deps.telefonoNegocio, tipo));
   } catch (e) {
-    // 500 hace que el registro del webhook muestre el fallo; no se marca como notificado
+    // El fallo queda registrado en el webhook.
     return json(500, { error: "No se pudo enviar el correo.", detalle: String(e) });
   }
   await deps.marcarNotificado(pedido.id, tipo);

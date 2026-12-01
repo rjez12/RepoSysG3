@@ -1,11 +1,4 @@
--- =====================================================================================
--- RepoSys · Supabase · Aviso por correo cuando el pedido queda LISTO
--- Marca cuándo se avisó al cliente para no enviar el mismo correo dos veces
--- (por ejemplo si el monitor vuelve a escribir LISTO al conciliar estados).
---
--- Cómo aplicarlo: Supabase → SQL Editor → pegar → Run. Es idempotente.
--- Requiere 001_pedidos_en_linea.sql.
--- =====================================================================================
+-- Registro del aviso de pedido listo.
 
 alter table public.pedidos_en_linea
     add column if not exists notificado_listo_en timestamptz;

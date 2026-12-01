@@ -1,10 +1,4 @@
--- =====================================================================================
--- RepoSys · Supabase · Aviso por correo al RECIBIR el pedido
--- Marca cuándo se envió el correo "Recibimos su pedido" (evita enviarlo dos veces).
---
--- Cómo aplicarlo: Supabase → SQL Editor → pegar → Run. Es idempotente.
--- Requiere 001_pedidos_en_linea.sql.
--- =====================================================================================
+-- Registro del aviso de pedido recibido.
 
 alter table public.pedidos_en_linea
     add column if not exists notificado_recibido_en timestamptz;
