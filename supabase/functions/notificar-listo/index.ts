@@ -1,6 +1,6 @@
-// Edge Function: envía un correo al cliente cuando su pedido web pasa a LISTO.
+// Edge Function: envía un correo al cliente al RECIBIR su pedido web y cuando pasa a LISTO.
 //
-// La invoca un Database Webhook (UPDATE en pedidos_en_linea) con la cabecera
+// La invoca un Database Webhook (INSERT y UPDATE en pedidos_en_linea) con la cabecera
 // x-reposys-secreto. Las credenciales de correo viven sólo en los secretos de Supabase,
 // nunca en la app de escritorio ni en el formulario web.
 //
@@ -11,7 +11,7 @@
 //     RESEND_API_KEY                         Resend (requiere dominio propio para clientes)
 //   Opcionales: CORREO_REMITENTE, NEGOCIO_NOMBRE, NEGOCIO_TELEFONO
 import nodemailer from "npm:nodemailer@6.9.16";
-import { type Correo, elegirProveedor, procesar } from "./logica.ts";
+import { type Correo, elegirProveedor, procesar, type TipoAviso } from "./logica.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const CLAVE_SERVICIO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -66,7 +66,8 @@ async function enviar(correo: Correo): Promise<void> {
   }
 }
 
-async function marcarNotificado(id: number): Promise<void> {
+async function marcarNotificado(id: number, tipo: TipoAviso): Promise<void> {
+  const columna = tipo === "recibido" ? "notificado_recibido_en" : "notificado_listo_en";
   await fetch(`${URL_BASE}/rest/v1/pedidos_en_linea?id=eq.${id}`, {
     method: "PATCH",
     headers: {
@@ -75,7 +76,7 @@ async function marcarNotificado(id: number): Promise<void> {
       "Content-Type": "application/json",
       Prefer: "return=minimal",
     },
-    body: JSON.stringify({ notificado_listo_en: new Date().toISOString() }),
+    body: JSON.stringify({ [columna]: new Date().toISOString() }),
   });
 }
 

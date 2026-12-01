@@ -20,6 +20,7 @@ Cliente (web/)  ──INSERT──▶  pedidos_en_linea  ◀──importa / actu
 | `migraciones/002_catalogo_publico.sql` | Catálogo publicado por la app y validación del producto |
 | `migraciones/003_notificacion_listo.sql` | Columna para no repetir el correo de "listo" |
 | `migraciones/004_vinculo_base.sql` | Vínculo con una sola base del negocio (impide que dos bases se mezclen) |
+| `migraciones/005_notificacion_recibido.sql` | Columna para no repetir el correo de "pedido recibido" |
 
 Todos son idempotentes: se pueden volver a ejecutar sin dañar nada.
 
@@ -42,7 +43,10 @@ npx supabase functions deploy notificar-listo
 ```
 `config.toml` ya indica que ninguna de las dos exige JWT.
 
-## 3. Correo cuando el pedido queda LISTO
+## 3. Correos al cliente: pedido recibido y pedido listo
+
+La función `notificar-listo` envía dos avisos (sólo si el cliente dejó su correo):
+**"Recibimos su pedido"** al crearse y **"Su pedido está listo"** al pasar a LISTO.
 
 1. Elija el proveedor de correo (si configura ambos, se usa Gmail):
    - **Gmail (gratis, envía a cualquier correo):** en la cuenta de Google active la
@@ -54,7 +58,7 @@ npx supabase functions deploy notificar-listo
    - `WEBHOOK_SECRETO`: una cadena larga al azar inventada por usted.
    - Opcionales: `NEGOCIO_NOMBRE`, `NEGOCIO_TELEFONO` y `CORREO_REMITENTE` (sólo Resend).
 3. **Database → Webhooks → Create a new hook**:
-   - Tabla `pedidos_en_linea`, evento **Update**.
+   - Tabla `pedidos_en_linea`, eventos **Insert** y **Update**.
    - Tipo **Supabase Edge Functions**, función `notificar-listo`, método POST.
    - En **HTTP Headers** agregue `x-reposys-secreto` con el mismo valor de `WEBHOOK_SECRETO`.
 
