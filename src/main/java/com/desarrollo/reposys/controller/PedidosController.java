@@ -81,6 +81,8 @@ public class PedidosController {
     @FXML private Label lblFichaSaldo;
     @FXML private ComboBox<EstadoPedido> cmbEstado;
     @FXML private Button btnGuardarEstado;
+    @FXML private Button btnVerificar;
+    @FXML private Button btnRegistrarPago;
 
     private final PedidoService pedidoService = new PedidoService();
     private final ClienteService clienteService = new ClienteService();
@@ -160,6 +162,11 @@ public class PedidosController {
         if (seleccionado == null || nuevo == null) {
             return;
         }
+        // Confirmar descuenta insumos y reserva horno: siempre se revisa antes en el diálogo
+        if (nuevo == EstadoPedido.CONFIRMADO) {
+            verificar();
+            return;
+        }
         if (nuevo == EstadoPedido.CANCELADO && !Alertas.confirmar("¿Cancelar el pedido #" + seleccionado.id()
                 + "? Si estaba confirmado se devolverán los ingredientes y se liberará el horno.")) {
             return;
@@ -179,6 +186,34 @@ public class PedidosController {
                     ocupado(false);
                     Alertas.error(error);
                 });
+    }
+
+    /** Revisa insumos y horario en segundo plano y muestra el diálogo de confirmación. */
+    @FXML
+    private void verificar() {
+        if (seleccionado == null) {
+            return;
+        }
+        Long id = seleccionado.id();
+        ocupado(true);
+        Tareas.enSegundoPlano("verificar-pedido", () -> pedidoService.verificar(id),
+                v -> {
+                    ocupado(false);
+                    if (VerificacionDialogoController.mostrar(raiz.getScene().getWindow(), v, pedidoService)) {
+                        cargar(id, true);
+                    }
+                },
+                error -> {
+                    ocupado(false);
+                    Alertas.error(error);
+                });
+    }
+
+    @FXML
+    private void registrarPago() {
+        if (seleccionado != null && MainController.actual() != null) {
+            MainController.actual().abrirPagos(seleccionado.id());
+        }
     }
 
     // ------------------------------------------------------------------ Carga de datos
@@ -412,6 +447,8 @@ public class PedidosController {
         cmbEstado.setValue(null);
         cmbEstado.setDisable(siguientes.isEmpty());
         cmbEstado.setPromptText(siguientes.isEmpty() ? "Pedido cerrado" : "Siguiente estado");
+        mostrarVista(btnVerificar, p.estado() == EstadoPedido.PENDIENTE);
+        btnRegistrarPago.setDisable(p.estado() == EstadoPedido.CANCELADO || p.saldo().signum() == 0);
 
         mostrarVista(fichaVacia, false);
         mostrarVista(fichaContenido, true);

@@ -88,6 +88,10 @@
                     <Label fx:id="lblFichaPagado" styleClass="ficha-dato"/>
                     <Label fx:id="lblFichaSaldo" styleClass="ficha-monto"/>
                     <Separator/>
+                    <Button fx:id="btnVerificar" text="Verificar y confirmar…" onAction="#verificar"
+                            styleClass="boton-primario" maxWidth="Infinity" visible="false" managed="false"/>
+                    <Button fx:id="btnRegistrarPago" text="Registrar pago…" onAction="#registrarPago"
+                            maxWidth="Infinity"/>
                     <Label text="Cambiar estado" styleClass="subtitulo"/>
                     <ComboBox fx:id="cmbEstado" maxWidth="Infinity" promptText="Siguiente estado"/>
                     <Button fx:id="btnGuardarEstado" text="Guardar estado" onAction="#guardarEstado"

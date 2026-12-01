@@ -319,6 +319,11 @@
 .table-row-cell.fila-alerta { -fx-background-color: #FDE2E2; }
 .table-row-cell.fila-alerta:selected { -fx-background-color: #E8A0A0; }
 
+/* Resultado de la verificación de un pedido */
+.veredicto { -fx-background-radius: 10; -fx-padding: 12 14; -fx-font-size: 14px; -fx-font-weight: bold; }
+.veredicto-ok { -fx-background-color: #DDEBD5; -fx-text-fill: #3F6630; }
+.veredicto-alerta { -fx-background-color: #F2D6D3; -fx-text-fill: #8C2F28; }
+
 .dialog-pane { -fx-background-color: -crema; }
 .dialog-pane > .header-panel { -fx-background-color: -cacao; }
 .dialog-pane > .header-panel .label {
