@@ -3,6 +3,8 @@ package com.desarrollo.reposys.controller;
 import com.desarrollo.reposys.api.SupabaseApiClient;
 import com.desarrollo.reposys.service.CatalogoWebService;
 import com.desarrollo.reposys.service.ImportacionService;
+import com.desarrollo.reposys.service.MonitorNube;
+import com.desarrollo.reposys.util.Config;
 
 /**
  * Una sola instancia de la integración con Supabase para toda la aplicación:
@@ -32,6 +34,29 @@ final class ServiciosNube {
             importacion = new ImportacionService(cliente());
         }
         return importacion;
+    }
+
+    private static MonitorNube monitor;
+
+    /** Monitor de sincronización automática (intervalo: REPOSYS_SYNC_SEGUNDOS, 30 por defecto). */
+    static synchronized MonitorNube monitor() {
+        if (monitor == null) {
+            long segundos = 30;
+            try {
+                segundos = Math.max(10, Long.parseLong(Config.opcional("sync.segundos").orElse("30").trim()));
+            } catch (NumberFormatException e) {
+                System.err.println("REPOSYS_SYNC_SEGUNDOS no es un número; se usan 30 segundos.");
+            }
+            monitor = new MonitorNube(importacion(), catalogo(), segundos);
+        }
+        return monitor;
+    }
+
+    /** Al cerrar la aplicación: termina la vuelta en curso y detiene el hilo. */
+    static synchronized void detenerMonitor() {
+        if (monitor != null) {
+            monitor.detener();
+        }
     }
 
     static synchronized CatalogoWebService catalogo() {

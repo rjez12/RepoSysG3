@@ -3,7 +3,12 @@ package com.desarrollo.reposys.controller;
 import com.desarrollo.reposys.ReposysApplication;
 import com.desarrollo.reposys.util.Alertas;
 import com.desarrollo.reposys.service.ImportacionService;
+import com.desarrollo.reposys.service.MonitorNube;
 import com.desarrollo.reposys.util.Animaciones;
+import com.desarrollo.reposys.util.Config;
+import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.Tooltip;
+import java.time.format.DateTimeFormatter;
 import com.desarrollo.reposys.util.Tareas;
 import javafx.scene.Cursor;
 import javafx.application.Platform;
@@ -46,8 +51,15 @@ public class MainController {
 
     private static MainController instancia;
 
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm:ss");
+
     @FXML private BorderPane raiz;
     @FXML private VBox menu;
+    @FXML private Label lblNube;
+    @FXML private CheckMenuItem chkSincronizacion;
+
+    /** Controlador del módulo abierto, para recargarlo cuando llegan pedidos web. */
+    private Object controladorActual;
 
     @FXML
     private void initialize() {
@@ -58,8 +70,100 @@ public class MainController {
             }
         });
         abrir(MODULOS.get(0));
-        // Al arrancar, el formulario web queda con los productos activos de hoy
-        ServiciosNube.publicarCatalogoEnSegundoPlano();
+        prepararSincronizacion();
+    }
+
+    // ------------------------------------------------------------------ Sincronización (T6)
+
+    private void prepararSincronizacion() {
+        if (!Config.supabaseConfigurado()) {
+            chkSincronizacion.setSelected(false);
+            chkSincronizacion.setDisable(true);
+            mostrarNube("Nube sin configurar", "nube-apagada");
+            return;
+        }
+        try {
+            MonitorNube monitor = ServiciosNube.monitor();
+            // El monitor corre en su propio hilo: la interfaz sólo se toca con Platform.runLater
+            monitor.alTerminarCiclo(ciclo -> Platform.runLater(() -> alTerminarCiclo(ciclo)));
+            monitor.iniciar();
+            chkSincronizacion.setSelected(true);
+            mostrarNube("Sincronizando…", "nube-activa");
+        } catch (RuntimeException e) {
+            chkSincronizacion.setSelected(false);
+            mostrarNube("Nube: " + e.getMessage(), "nube-error");
+        }
+    }
+
+    /** Archivo → Sincronización automática: inicia o detiene el hilo del monitor. */
+    @FXML
+    private void alternarSincronizacion() {
+        MonitorNube monitor = ServiciosNube.monitor();
+        if (chkSincronizacion.isSelected()) {
+            monitor.iniciar();
+            mostrarNube("Sincronizando…", "nube-activa");
+        } else {
+            // detener() espera a que termine la vuelta en curso: se hace fuera del hilo de JavaFX
+            mostrarNube("Deteniendo…", "nube-apagada");
+            Tareas.enSegundoPlano("detener-monitor", () -> {
+                monitor.detener();
+                return true;
+            }, ok -> mostrarNube("Sincronización en pausa", "nube-apagada"), Alertas::error);
+        }
+    }
+
+    private void alTerminarCiclo(MonitorNube.Ciclo ciclo) {
+        if (!chkSincronizacion.isSelected()) {
+            return; // llegó una vuelta que ya estaba en curso cuando se pausó
+        }
+        if (ciclo.exitoso()) {
+            mostrarNube("Sincronizado " + HORA.format(ciclo.momento()), "nube-activa");
+        } else {
+            mostrarNube("Sin conexión · reintenta cada " + ServiciosNube.monitor().intervaloSegundos() + " s",
+                    "nube-error");
+            lblNube.setTooltip(new Tooltip(ciclo.error()));
+        }
+        if (!ciclo.importados().isEmpty() || !ciclo.rechazados().isEmpty()) {
+            Notificaciones.mostrar(raiz, textoNotificacion(ciclo));
+            recargarModuloActual();
+        }
+    }
+
+    private static String textoNotificacion(MonitorNube.Ciclo ciclo) {
+        StringBuilder t = new StringBuilder();
+        if (!ciclo.importados().isEmpty()) {
+            t.append(ciclo.importados().size() == 1 ? "Nuevo pedido web" : ciclo.importados().size() + " pedidos web nuevos");
+            ciclo.importados().forEach(p -> t.append("\n#").append(p.pedidoLocalId()).append(" · ").append(p.cliente()));
+        }
+        if (!ciclo.rechazados().isEmpty()) {
+            if (!t.isEmpty()) {
+                t.append("\n");
+            }
+            t.append(ciclo.rechazados().size()).append(" rechazado(s): ").append(ciclo.rechazados().get(0).motivo());
+        }
+        return t.toString();
+    }
+
+    private void recargarModuloActual() {
+        if (controladorActual instanceof PedidosController pedidos) {
+            pedidos.recargar();
+        } else if (controladorActual instanceof InicioController inicio) {
+            inicio.recargar();
+        }
+    }
+
+    private void mostrarNube(String texto, String clase) {
+        lblNube.setText(texto);
+        lblNube.getStyleClass().removeAll("nube-activa", "nube-apagada", "nube-error");
+        lblNube.getStyleClass().add(clase);
+        if (!"nube-error".equals(clase)) {
+            lblNube.setTooltip(null);
+        }
+    }
+
+    /** Lo llama ReposysApplication.stop(): detiene el hilo del monitor de forma ordenada. */
+    public static void cerrarServiciosNube() {
+        ServiciosNube.detenerMonitor();
     }
 
     /** Acceso para que otras vistas (p. ej. Inicio → «Ver pedido») naveguen sin acoplarse entre sí. */
@@ -201,6 +305,7 @@ public class MainController {
             }
         }
         raiz.setCenter(vista);
+        controladorActual = controlador;
         Animaciones.entrar(vista);
         return controlador;
     }

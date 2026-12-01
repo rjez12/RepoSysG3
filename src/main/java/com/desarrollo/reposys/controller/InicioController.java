@@ -87,6 +87,11 @@ public class InicioController {
         cargarTipoCambio();
     }
 
+    /** Lo llama la ventana principal cuando el monitor trae pedidos web nuevos. */
+    void recargar() {
+        cargarResumen();
+    }
+
     @FXML
     private void verPedido() {
         abrir(proxima);
