@@ -21,6 +21,8 @@ Cliente (web/)  ──INSERT──▶  pedidos_en_linea  ◀──importa / actu
 | `migraciones/003_notificacion_listo.sql` | Columna para no repetir el correo de "listo" |
 | `migraciones/004_vinculo_base.sql` | Vínculo con una sola base del negocio (impide que dos bases se mezclen) |
 | `migraciones/005_notificacion_recibido.sql` | Columna para no repetir el correo de "pedido recibido" |
+| `migraciones/006_direccion_pedido_web.sql` | Dirección de entrega en los pedidos web |
+| `migraciones/007_storage_productos.sql` | Bucket `productos` (lectura pública) y permisos de subida para el personal |
 | `migraciones/006_direccion_pedido_web.sql` | Dirección del cliente. Aplicar antes del despliegue del formulario actualizado |
 
 Todos son idempotentes: se pueden volver a ejecutar sin dañar nada.

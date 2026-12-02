@@ -181,6 +181,14 @@ public class SupabaseApiClient {
 
     // Autenticación
 
+    /**
+     * Token de la sesión del personal, renovado cuando está por vencer.
+     * Lo usan otros clientes de Supabase (por ejemplo Storage) para no pedir otra credencial.
+     */
+    public String tokenDeSesion() {
+        return token();
+    }
+
     private synchronized String token() {
         if (token == null || Instant.now().isAfter(tokenVence.minusSeconds(60))) {
             ObjectNode cuerpo = json.createObjectNode().put("email", correo).put("password", contrasena);
