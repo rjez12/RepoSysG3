@@ -96,8 +96,14 @@
     -fx-padding: 3 10;
 }
 .barra-menu .menu { -fx-padding: 6 12; -fx-background-radius: 6; }
-.barra-menu .menu .label,
-.barra-menu > .container > .menu-button > .label { -fx-text-fill: #FFF6EC; -fx-font-size: 14px; -fx-font-weight: bold; -fx-opacity: 1; }
+/* Sólo los títulos de la barra (Archivo, Reportes, Ayuda) van en claro */
+.barra-menu > .container > .menu-button > .label { -fx-text-fill: #FFF6EC; -fx-font-size: 14px; -fx-font-weight: bold; }
+/* Las opciones desplegadas van sobre fondo crema: texto oscuro */
+.barra-menu .context-menu .menu-item > .label,
+.context-menu .menu-item > .label { -fx-text-fill: -texto; -fx-font-size: 13.5px; -fx-font-weight: normal; }
+.context-menu .menu-item:focused > .label,
+.context-menu .menu-item:hover > .label { -fx-text-fill: white; }
+.context-menu .menu-item:hover { -fx-background-color: -terracota; }
 .barra-menu .menu:hover,
 .barra-menu .menu:showing,
 .barra-menu .menu:focused { -fx-background-color: -cacao-alto; }
