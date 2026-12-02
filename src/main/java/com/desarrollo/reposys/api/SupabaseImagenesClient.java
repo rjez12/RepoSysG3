@@ -15,21 +15,53 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.UUID;
+import java.util.function.Supplier;
 
+/**
+ * Imágenes de productos en Supabase Storage (bucket "productos", lectura pública).
+ *
+ * <p>Para subir o borrar usa la sesión del personal ({@link SesionSupabase}), la misma que
+ * sincroniza los pedidos web: el token se renueva solo. Si alguien definió
+ * REPOSYS_SUPABASE_ACCESS_TOKEN, se respeta ese token en su lugar.</p>
+ */
 public final class SupabaseImagenesClient {
     private static final int MAX_BYTES = 6 * 1024 * 1024;
     private static final ObjectMapper JSON = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
+    private final Supplier<Boolean> configurado;
+    private final Supplier<String> urlBase;
+    private final Supplier<String> claveAnon;
+    private final Supplier<String> tokenPersonal;
+    private final Supplier<String> nombreBucket;
+
+    /** Cliente real: toma la configuración del entorno y la sesión compartida del personal. */
+    public SupabaseImagenesClient() {
+        this(Config::supabaseConfigurado,
+                () -> Config.get("supabase.url"),
+                () -> Config.get("supabase.anon.key"),
+                SupabaseImagenesClient::tokenDelEntornoOSesion,
+                () -> Config.opcional("supabase.productos.bucket").orElse("productos"));
+    }
+
+    /** Para pruebas: todo inyectado, sin variables de entorno ni red real. */
+    SupabaseImagenesClient(Supplier<Boolean> configurado, Supplier<String> urlBase, Supplier<String> claveAnon,
+                           Supplier<String> tokenPersonal, Supplier<String> nombreBucket) {
+        this.configurado = configurado;
+        this.urlBase = urlBase;
+        this.claveAnon = claveAnon;
+        this.tokenPersonal = tokenPersonal;
+        this.nombreBucket = nombreBucket;
+    }
+
     public String subir(Long productoId, Path archivo) {
-        if (!Config.supabaseConfigurado()) throw new ReglaNegocioException("Configure Supabase para adjuntar imágenes.");
+        if (!configurado.get()) throw new ReglaNegocioException("Configure Supabase para adjuntar imágenes.");
         try (InputStream entrada = Files.newInputStream(archivo)) {
             byte[] datos = entrada.readNBytes(MAX_BYTES + 1);
             if (datos.length > MAX_BYTES) throw new ReglaNegocioException("La imagen supera el máximo de 6 MB.");
             String extension = extensionImagen(datos);
             String ruta = productoId + "/" + UUID.randomUUID() + "." + extension;
-            String prefijo = "/storage/v1/object/";
-            var solicitud = autenticada(prefijo + bucket() + "/" + ruta)
+            var solicitud = autenticada("/storage/v1/object/" + bucket() + "/" + ruta)
                     .header("Content-Type", extension.equals("jpg") ? "image/jpeg" : "image/png")
                     .POST(HttpRequest.BodyPublishers.ofByteArray(datos)).build();
             enviar(solicitud);
@@ -40,7 +72,7 @@ public final class SupabaseImagenesClient {
     }
 
     public String urlPublica(String ruta) {
-        return Config.supabaseConfigurado() && ruta != null && ruta.matches("[0-9]+/[0-9a-f-]+\\.(png|jpg)")
+        return configurado.get() && ruta != null && ruta.matches("[0-9]+/[0-9a-f-]+\\.(png|jpg)")
                 ? base() + "/storage/v1/object/public/" + bucket() + "/" + ruta : null;
     }
 
@@ -53,19 +85,31 @@ public final class SupabaseImagenesClient {
     }
 
     private HttpRequest.Builder autenticada(String ruta) {
-        String clave = Config.get("supabase.anon.key").strip();
+        String clave = claveAnon.get().strip();
         if (!clave.startsWith("sb_publishable_") && !rolJwt(clave).equals("anon")) {
             throw new ReglaNegocioException("Use una clave pública de Supabase.");
         }
-        String token = Config.opcional("supabase.access.token").filter(s -> !s.isBlank()).orElse(null);
-        if (token != null && !rolJwt(token.strip()).equals("authenticated")) {
-            throw new ReglaNegocioException("Use el token de una sesión de Supabase Auth para cargar imágenes.");
+        String token;
+        try {
+            token = tokenPersonal.get();
+        } catch (SupabaseException error) {
+            throw new ReglaNegocioException("No se pudo iniciar sesión en Supabase para subir la imagen: "
+                    + error.getMessage());
         }
-        if (token == null && clave.startsWith("eyJ")) token = clave;
-        HttpRequest.Builder solicitud = HttpRequest.newBuilder(URI.create(base() + ruta))
-                .timeout(Duration.ofSeconds(20)).header("apikey", clave);
-        if (token != null) solicitud.header("Authorization", "Bearer " + token.strip());
-        return solicitud;
+        if (token == null || token.isBlank() || !rolJwt(token.strip()).equals("authenticated")) {
+            throw new ReglaNegocioException("Se necesita la sesión del personal de Supabase para subir imágenes. "
+                    + "Revise REPOSYS_SUPABASE_EMAIL y REPOSYS_SUPABASE_PASSWORD.");
+        }
+        return HttpRequest.newBuilder(URI.create(base() + ruta))
+                .timeout(Duration.ofSeconds(20))
+                .header("apikey", clave)
+                .header("Authorization", "Bearer " + token.strip());
+    }
+
+    /** Un token fijo del entorno tiene prioridad (compatibilidad); si no, la sesión del personal. */
+    private static String tokenDelEntornoOSesion() {
+        return Config.opcional("supabase.access.token").filter(s -> !s.isBlank())
+                .orElseGet(() -> SesionSupabase.cliente().tokenDeSesion());
     }
 
     private static String rolJwt(String token) {
@@ -83,7 +127,7 @@ public final class SupabaseImagenesClient {
             int estado = http.send(solicitud, HttpResponse.BodyHandlers.discarding()).statusCode();
             if (estado < 200 || estado >= 300) {
                 throw new ReglaNegocioException("Supabase rechazó la operación (HTTP " + estado
-                        + "). Revise el bucket, la sesión y los permisos de Storage.");
+                        + "). Revise que exista el bucket \"" + bucket() + "\" y sus permisos de Storage.");
             }
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
@@ -91,21 +135,27 @@ public final class SupabaseImagenesClient {
         }
     }
 
-    private static String base() {
+    private String base() {
         try {
-            URI url = URI.create(Config.get("supabase.url").strip());
-            if (!"https".equalsIgnoreCase(url.getScheme()) || url.getHost() == null || url.getUserInfo() != null
-                    || url.getQuery() != null || url.getFragment() != null || !url.getPath().matches("/?")) {
+            URI url = URI.create(urlBase.get().strip());
+            if (url.getHost() == null || url.getUserInfo() != null || url.getQuery() != null
+                    || url.getFragment() != null || !url.getPath().matches("/?")
+                    || !("https".equalsIgnoreCase(url.getScheme()) || esLocal(url))) {
                 throw new IllegalArgumentException();
             }
             return url.toString().replaceFirst("/$", "");
-        } catch (IllegalArgumentException error) {
+        } catch (IllegalArgumentException | NullPointerException error) {
             throw new ReglaNegocioException("Indique la URL HTTPS del proyecto Supabase.");
         }
     }
 
-    private static String bucket() {
-        String valor = Config.opcional("supabase.productos.bucket").orElse("productos").strip();
+    /** Sólo para pruebas automáticas contra un servidor local. */
+    private static boolean esLocal(URI url) {
+        return "http".equalsIgnoreCase(url.getScheme()) && "127.0.0.1".equals(url.getHost());
+    }
+
+    private String bucket() {
+        String valor = nombreBucket.get().strip();
         if (!valor.matches("[A-Za-z0-9_-]+")) throw new ReglaNegocioException("Nombre de bucket Supabase inválido.");
         return valor;
     }

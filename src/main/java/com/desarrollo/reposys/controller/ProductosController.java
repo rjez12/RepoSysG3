@@ -175,13 +175,25 @@ public class ProductosController {
         });
     }
 
+    /** Foto propia si existe; si no, la ilustración predeterminada según el nombre. */
     private void mostrarImagen(String ruta) {
+        Producto actual = productos.getSelectionModel().getSelectedItem();
+        Image predeterminada = actual == null ? null : GaleriaPredeterminada.para(actual.getNombre());
+        String url = null;
         try {
-            String url = imagenes.urlPublica(ruta);
-            imagen.setImage(url == null ? null : new Image(url, 125, 96, true, true, true));
+            url = imagenes.urlPublica(ruta);
         } catch (ReglaNegocioException error) {
-            imagen.setImage(null);
+            // Sin Supabase configurado: se queda la ilustración.
         }
+        if (url == null) {
+            imagen.setImage(predeterminada);
+            return;
+        }
+        Image foto = new Image(url, 125, 96, true, true, true);
+        foto.errorProperty().addListener((obs, antes, fallo) -> {
+            if (fallo && imagen.getImage() == foto) imagen.setImage(predeterminada);
+        });
+        imagen.setImage(foto);
     }
 
     private <T> void ejecutar(Callable<T> trabajo, Consumer<T> listo) {

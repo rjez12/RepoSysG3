@@ -19,7 +19,7 @@ final class ServiciosNube {
 
     private static synchronized SupabaseApiClient cliente() {
         if (cliente == null) {
-            cliente = SupabaseApiClient.desdeConfiguracion();
+            cliente = com.desarrollo.reposys.api.SesionSupabase.cliente();
         }
         return cliente;
     }
