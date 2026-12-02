@@ -23,7 +23,7 @@ Cliente (web/)  ──INSERT──▶  pedidos_en_linea  ◀──importa / actu
 | `migraciones/005_notificacion_recibido.sql` | Columna para no repetir el correo de "pedido recibido" |
 | `migraciones/006_direccion_pedido_web.sql` | Dirección de entrega en los pedidos web |
 | `migraciones/007_storage_productos.sql` | Bucket `productos` (lectura pública) y permisos de subida para el personal |
-| `migraciones/006_direccion_pedido_web.sql` | Dirección del cliente. Aplicar antes del despliegue del formulario actualizado |
+| `migraciones/008_imagen_catalogo.sql` | Foto de cada producto en el catálogo. Aplicar antes de usar la app que publica fotos |
 
 Todos son idempotentes: se pueden volver a ejecutar sin dañar nada.
 

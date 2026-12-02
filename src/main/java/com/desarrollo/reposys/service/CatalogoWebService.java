@@ -53,8 +53,11 @@ public class CatalogoWebService {
         String descripcion = p.getDescripcion() == null || p.getDescripcion().isBlank()
                 ? null : p.getDescripcion().trim();
         // Normalizar la escala del precio para comparar.
+        String ruta = p.getImagenRuta();
+        // Sólo rutas generadas por la app (id/uuid.ext); cualquier otra cosa no se publica.
+        if (ruta == null || !ruta.matches("[0-9]+/[0-9a-f-]+\\.(png|jpg)")) ruta = null;
         return new ProductoPublico(p.getId(), p.getNombre().trim(), descripcion,
                 p.getPrecioVenta() == null ? null
-                        : p.getPrecioVenta().setScale(2, java.math.RoundingMode.HALF_UP));
+                        : p.getPrecioVenta().setScale(2, java.math.RoundingMode.HALF_UP), ruta);
     }
 }

@@ -77,9 +77,12 @@
     async function cargarCatalogo() {
         const select = $("producto");
         try {
-            const resp = await fetch(cfg.supabaseUrl
-                + "/rest/v1/catalogo_publico?select=nombre,descripcion,precio&order=nombre.asc",
-                { headers: encabezados() });
+            const base = cfg.supabaseUrl + "/rest/v1/catalogo_publico?order=nombre.asc&select=nombre,descripcion,precio";
+            let resp = await fetch(base + ",imagen_ruta", { headers: encabezados() });
+            if (resp.status === 400) {
+                // Supabase sin la migración 008: el catálogo funciona igual, sin fotos.
+                resp = await fetch(base, { headers: encabezados() });
+            }
             if (!resp.ok) {
                 throw new Error("HTTP " + resp.status);
             }
@@ -102,6 +105,101 @@
         });
         select.disabled = false;
         $("enviar").disabled = false;
+        mostrarGaleria();
+    }
+
+    // Galería: foto (o inicial) de cada producto; al tocarla se elige en la lista.
+
+    function urlFoto(p) {
+        return p.imagen_ruta && /^[0-9]+\/[0-9a-f-]+\.(png|jpg)$/.test(p.imagen_ruta)
+            ? cfg.supabaseUrl + "/storage/v1/object/public/productos/" + p.imagen_ruta
+            : null;
+    }
+
+    function portada(p) {
+        const caja = document.createElement("span");
+        caja.className = "galeria-foto";
+        const inicial = () => {
+            caja.innerHTML = ilustracion(p.nombre);
+            caja.classList.add("sin-foto");
+        };
+        const url = urlFoto(p);
+        if (url) {
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = "";
+            img.loading = "lazy";
+            img.addEventListener("error", () => { img.remove(); inicial(); });
+            caja.appendChild(img);
+        } else {
+            inicial();
+        }
+        return caja;
+    }
+
+    // Las mismas ilustraciones que la app de escritorio usa para productos sin foto.
+    function ilustracion(nombre) {
+        const n = nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+        const e = (x, y, rx, ry, c) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
+        let dibujo;
+        if (n.includes("cheesecake")) {
+            dibujo = `<polygon points="50,150 200,150 200,138 50,138" fill="#C98C55"/>`
+                + `<polygon points="50,138 200,138 200,80 50,108" fill="#FFF3D6"/>`
+                + `<polygon points="50,108 200,80 200,70 50,98" fill="#B83A3A"/>`
+                + e(150, 72, 9, 9, "#D9534F") + e(172, 68, 7, 7, "#D9534F");
+        } else if (n.includes("brownie")) {
+            dibujo = [[50, 95], [130, 95], [90, 60]].map(([x, y]) => r(x, y, 70, 55, "#4A2A1E")
+                + r(x, y, 70, 12, "#6B3B28") + e(x + 20, y + 30, 4, 4, "#2B1C17") + e(x + 48, y + 38, 4, 4, "#2B1C17")).join("");
+        } else if (n.includes("galleta")) {
+            dibujo = [[80, 120], [170, 120], [125, 100]].map(([x, y]) => e(x, y, 38, 38, "#D9A066") + e(x, y, 32, 32, "#E9B57A")
+                + [0, 1, 2, 3, 4].map(i => e(x + Math.cos(i * 1.3) * 16, y + Math.sin(i * 1.3) * 14, 4, 4, "#4E2A1D")).join("")).join("");
+        } else if (n.includes("tarta") || n.includes("pie")) {
+            dibujo = e(125, 125, 95, 32, "#C98C55") + e(125, 118, 82, 25, "#FAF6EF")
+                + [[90, 112], [115, 105], [140, 108], [162, 116], [102, 126], [128, 128], [152, 128]]
+                    .map(([x, y]) => e(x, y, 11, 9, "#C7372F") + e(x, y - 8, 5, 2.5, "#4E8A3E")).join("");
+        } else if (n.includes("queque") || n.includes("pastel") || n.includes("torta")) {
+            const [masa, capa, cubierta] = n.includes("chocolate")
+                ? ["#6B3B28", "#4E2A1D", "#3A1F16"] : ["#F3D9A4", "#E3BD7C", "#FAF6EF"];
+            dibujo = r(55, 75, 140, 80, masa) + e(125, 155, 70, 12, masa) + r(55, 108, 140, 8, capa)
+                + e(125, 75, 70, 16, cubierta) + r(55, 75, 140, 14, cubierta) + e(125, 62, 9, 9, "#A84B2A")
+                + [70, 92, 114, 136, 158, 180].map(x => e(x, 90, 6, 6, cubierta)).join("");
+        } else {
+            dibujo = e(125, 110, 85, 45, "#C98C55") + e(125, 104, 78, 36, "#E3A867")
+                + [85, 111, 137, 163].map(x => `<line x1="${x - 8}" y1="92" x2="${x + 8}" y2="116" stroke="#A84B2A" stroke-width="5" stroke-linecap="round"/>`).join("");
+        }
+        return `<svg viewBox="0 0 250 192" width="100%" height="100%" aria-hidden="true">`
+            + r(0, 0, 250, 192, "#F1E7DA") + e(125, 160, 95, 14, "rgba(43,28,23,.12)") + dibujo + `</svg>`;
+    }
+
+    function mostrarGaleria() {
+        const galeria = $("galeria");
+        galeria.textContent = "";
+        catalogo.forEach((p, i) => {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "galeria-item";
+            boton.dataset.indice = String(i);
+            boton.setAttribute("aria-label", "Elegir " + p.nombre);
+            const nombre = document.createElement("span");
+            nombre.className = "galeria-nombre";
+            nombre.textContent = p.nombre;
+            const precio = document.createElement("span");
+            precio.className = "galeria-precio";
+            precio.textContent = "C$ " + dinero.format(Number(p.precio));
+            boton.append(portada(p), nombre, precio);
+            boton.addEventListener("click", () => {
+                $("producto").value = String(i);
+                actualizarTotal();
+            });
+            galeria.appendChild(boton);
+        });
+    }
+
+    function marcarEnGaleria() {
+        const elegido = $("producto").value;
+        document.querySelectorAll(".galeria-item").forEach(b =>
+            b.setAttribute("aria-pressed", String(b.dataset.indice === elegido)));
     }
 
     function productoElegido() {
@@ -114,6 +212,7 @@
         const cantidad = parseInt($("cantidad").value, 10);
         $("descripcion-producto").textContent = p && p.descripcion ? p.descripcion : "";
         limpiarError("producto");
+        marcarEnGaleria();
         $("total").textContent = p && cantidad > 0
             ? "C$ " + dinero.format(Number(p.precio) * cantidad)
             : "—";
