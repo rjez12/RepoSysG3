@@ -71,6 +71,8 @@ public class PedidosController {
     @FXML private HBox boxFichaEstado;
     @FXML private Label lblFichaCliente;
     @FXML private Label lblFichaEntrega;
+    @FXML private VBox boxFichaPersonalizacion, boxFichaNotas;
+    @FXML private Label lblFichaPersonalizacion, lblFichaNotas;
     @FXML private Label lblFichaTotal;
     @FXML private Label lblFichaPagado;
     @FXML private Label lblFichaSaldo;
@@ -430,12 +432,21 @@ public class PedidosController {
         mostrarVista(fichaVacia, true);
     }
 
+    private void mostrarNota(VBox caja, Label texto, String valor) {
+        boolean hay = valor != null && !valor.isBlank();
+        texto.setText(hay ? valor.strip() : "");
+        caja.setVisible(hay);
+        caja.setManaged(hay);
+    }
+
     private void mostrarFicha(ResumenPedido p, boolean animar) {
         lblFichaNumero.setText("#" + p.id());
         lblFichaProducto.setText(p.descripcion());
         boxFichaEstado.getChildren().setAll(Estilos.pildoraEstado(p.estado()));
         lblFichaCliente.setText(p.cliente());
         lblFichaEntrega.setText("Entrega: " + Formato.fechaHora(p.fechaEntrega()));
+        mostrarNota(boxFichaPersonalizacion, lblFichaPersonalizacion, p.personalizacion());
+        mostrarNota(boxFichaNotas, lblFichaNotas, p.notas());
         lblFichaTotal.setText("Total: " + Formato.cordobas(p.total()));
         lblFichaPagado.setText("Pagado: " + Formato.cordobas(p.pagado()));
         lblFichaSaldo.setText(Formato.cordobas(p.saldo()) + " de saldo");

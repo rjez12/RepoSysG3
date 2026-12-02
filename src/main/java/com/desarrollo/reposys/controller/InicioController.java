@@ -167,9 +167,12 @@ public class InicioController {
             long total = agenda.stream().filter(p -> p.fechaEntrega().toLocalDate().equals(dia)).count();
             serie.getData().add(new XYChart.Data<>(formatoDia.format(dia), total));
         }
+        // Con autoRanging el eje toma los días de los datos y sí dibuja sus etiquetas
+        // (con categorías fijas antes de los datos, JavaFX las dejaba en blanco).
         var eje = (CategoryAxis) graficoEntregas.getXAxis();
-        eje.getCategories().setAll(serie.getData().stream().map(XYChart.Data::getXValue).toList());
+        eje.setAutoRanging(true);
         graficoEntregas.getData().setAll(List.of(serie));
+        eje.requestAxisLayout();
         lblGrafico.setText("Entregas activas en los próximos 7 días");
     }
 

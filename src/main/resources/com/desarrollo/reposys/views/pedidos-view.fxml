@@ -83,6 +83,14 @@
                     <HBox fx:id="boxFichaEstado"/>
                     <Label fx:id="lblFichaCliente" styleClass="ficha-dato" wrapText="true"/>
                     <Label fx:id="lblFichaEntrega" styleClass="ficha-dato"/>
+                    <VBox fx:id="boxFichaPersonalizacion" styleClass="ficha-nota" spacing="2" visible="false" managed="false">
+                        <Label text="Personalización" styleClass="ficha-nota-titulo"/>
+                        <Label fx:id="lblFichaPersonalizacion" styleClass="ficha-nota-texto" wrapText="true"/>
+                    </VBox>
+                    <VBox fx:id="boxFichaNotas" styleClass="ficha-nota" spacing="2" visible="false" managed="false">
+                        <Label text="Notas del pedido" styleClass="ficha-nota-titulo"/>
+                        <Label fx:id="lblFichaNotas" styleClass="ficha-nota-texto" wrapText="true"/>
+                    </VBox>
                     <Separator/>
                     <Label fx:id="lblFichaTotal" styleClass="ficha-dato"/>
                     <Label fx:id="lblFichaPagado" styleClass="ficha-dato"/>

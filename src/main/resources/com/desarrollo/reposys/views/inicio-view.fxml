@@ -74,7 +74,7 @@
             <Label fx:id="lblGrafico" text="Cargando entregas por día…" styleClass="subtitulo"/>
             <BarChart fx:id="graficoEntregas" animated="false" legendVisible="false" prefHeight="235"
                       accessibleText="Entregas activas por día">
-                <xAxis><CategoryAxis autoRanging="false"/></xAxis>
+                <xAxis><CategoryAxis tickLabelsVisible="true" tickLabelGap="6"/></xAxis>
                 <yAxis><NumberAxis forceZeroInRange="true" minorTickVisible="false"/></yAxis>
             </BarChart>
         </VBox>

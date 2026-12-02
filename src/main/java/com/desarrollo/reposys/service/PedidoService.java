@@ -73,12 +73,33 @@ public class PedidoService {
         return JPAUtil.consulta(em -> {
             List<Pedido> pedidos = pedidoDAO.listarPorEstados(em, estados);
             Map<Long, String> descripciones = describirProductos(em, pedidos);
+            Map<Long, String> personalizaciones = describirPersonalizaciones(em, pedidos);
             return pedidos.stream()
                     .map(p -> new ResumenPedido(p.getId(), p.getCliente().getNombre(),
                             descripciones.getOrDefault(p.getId(), "Sin productos"), p.getFechaEntrega(),
-                            p.getEstado(), p.getTotal(), p.getTotalPagado(), p.getSaldo()))
+                            p.getEstado(), p.getTotal(), p.getTotalPagado(), p.getSaldo(),
+                            personalizaciones.get(p.getId()), p.getNotas()))
                     .toList();
         });
+    }
+
+    /** "Producto: texto" por cada línea personalizada del pedido (lo que pidió el cliente). */
+    private Map<Long, String> describirPersonalizaciones(EntityManager em, List<Pedido> pedidos) {
+        if (pedidos.isEmpty()) {
+            return Map.of();
+        }
+        List<Object[]> filas = em.createQuery("""
+                        SELECT d.pedido.id, d.producto.nombre, d.personalizacion FROM DetallePedido d
+                        WHERE d.pedido.id IN :ids AND d.personalizacion IS NOT NULL ORDER BY d.id""", Object[].class)
+                .setParameter("ids", pedidos.stream().map(Pedido::getId).toList())
+                .getResultList();
+        Map<Long, String> resultado = new HashMap<>();
+        for (Object[] f : filas) {
+            String texto = ((String) f[2]).strip();
+            if (texto.isEmpty()) continue;
+            resultado.merge((Long) f[0], f[1] + ": " + texto, (a, b) -> a + "\n" + b);
+        }
+        return resultado;
     }
 
     private Map<Long, String> describirProductos(EntityManager em, List<Pedido> pedidos) {
