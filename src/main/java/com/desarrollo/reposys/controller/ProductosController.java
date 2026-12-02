@@ -19,6 +19,7 @@ public class ProductosController {
     @FXML private TableView<Producto> productos;
     @FXML private TableView<ItemReceta> receta;
     @FXML private TableColumn<Producto, String> nombre, precio, costo, margen;
+    @FXML private TableColumn<Producto, Producto> foto;
     @FXML private TableColumn<ItemReceta, String> insumo, cantidad;
     @FXML private TextField txtNombre, txtPrecio, txtPreparacion, txtHorno, txtCapacidad, txtCantidad;
     @FXML private TextArea descripcion;
@@ -34,6 +35,26 @@ public class ProductosController {
     private final SupabaseImagenesClient imagenes = new SupabaseImagenesClient();
 
     @FXML private void initialize() {
+        foto.setCellValueFactory(c -> new javafx.beans.property.ReadOnlyObjectWrapper<>(c.getValue()));
+        foto.setCellFactory(columna -> new TableCell<>() {
+            private final ImageView miniatura = new ImageView();
+            {
+                miniatura.setFitWidth(64);
+                miniatura.setFitHeight(48);
+                miniatura.setPreserveRatio(true);
+            }
+
+            @Override
+            protected void updateItem(Producto p, boolean vacio) {
+                super.updateItem(p, vacio);
+                if (vacio || p == null) {
+                    setGraphic(null);
+                } else {
+                    mostrarEn(miniatura, p, 64, 48);
+                    setGraphic(miniatura);
+                }
+            }
+        });
         nombre.setCellValueFactory(c -> texto(c.getValue().getNombre()));
         precio.setCellValueFactory(c -> texto(Formato.cordobas(c.getValue().getPrecioVenta())));
         costo.setCellValueFactory(c -> texto(Formato.cordobas(ProductoService.costoUnitario(c.getValue()))));
@@ -178,22 +199,32 @@ public class ProductosController {
     /** Foto propia si existe; si no, la ilustración predeterminada según el nombre. */
     private void mostrarImagen(String ruta) {
         Producto actual = productos.getSelectionModel().getSelectedItem();
-        Image predeterminada = actual == null ? null : GaleriaPredeterminada.para(actual.getNombre());
+        if (actual == null) {
+            imagen.setImage(null);
+            return;
+        }
+        actual.setImagenRuta(ruta);
+        mostrarEn(imagen, actual, 250, 188);
+        productos.refresh(); // la miniatura de la lista también cambia
+    }
+
+    private void mostrarEn(ImageView vista, Producto p, double ancho, double alto) {
+        Image predeterminada = GaleriaPredeterminada.para(p.getNombre());
         String url = null;
         try {
-            url = imagenes.urlPublica(ruta);
+            url = imagenes.urlPublica(p.getImagenRuta());
         } catch (ReglaNegocioException error) {
             // Sin Supabase configurado: se queda la ilustración.
         }
         if (url == null) {
-            imagen.setImage(predeterminada);
+            vista.setImage(predeterminada);
             return;
         }
-        Image foto = new Image(url, 125, 96, true, true, true);
+        Image foto = new Image(url, ancho, alto, true, true, true);
         foto.errorProperty().addListener((obs, antes, fallo) -> {
-            if (fallo && imagen.getImage() == foto) imagen.setImage(predeterminada);
+            if (fallo && vista.getImage() == foto) vista.setImage(predeterminada);
         });
-        imagen.setImage(foto);
+        vista.setImage(foto);
     }
 
     private <T> void ejecutar(Callable<T> trabajo, Consumer<T> listo) {

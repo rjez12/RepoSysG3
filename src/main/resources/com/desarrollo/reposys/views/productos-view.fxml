@@ -17,7 +17,8 @@
                 <contextMenu><ContextMenu><items><MenuItem text="Desactivar producto" onAction="#desactivar"/></items></ContextMenu></contextMenu>
                 <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
                 <columns>
-                    <TableColumn fx:id="nombre" text="Producto" minWidth="90" prefWidth="230"/>
+                    <TableColumn fx:id="foto" text="Foto" minWidth="76" maxWidth="76" prefWidth="76" sortable="false" reorderable="false"/>
+                    <TableColumn fx:id="nombre" text="Producto" minWidth="90" prefWidth="200"/>
                     <TableColumn fx:id="precio" text="Precio" minWidth="63" prefWidth="110"/>
                     <TableColumn fx:id="costo" text="Costo" minWidth="62" prefWidth="108"/>
                     <TableColumn fx:id="margen" text="Margen" minWidth="76" prefWidth="84"/>
@@ -57,10 +58,11 @@
                         <Label text="Descripción" styleClass="campo-formulario"/>
                         <TextArea fx:id="descripcion" prefRowCount="2" wrapText="true" accessibleText="Descripción del producto"/>
                     </VBox>
-                    <HBox spacing="12" alignment="CENTER_LEFT">
-                        <Button fx:id="adjuntarImagen" text="Adjuntar imagen" onAction="#adjuntarImagen"/>
-                        <ImageView fx:id="imagen" fitWidth="92" fitHeight="46" preserveRatio="true"/>
-                    </HBox>
+                    <VBox spacing="8">
+                        <Label text="Foto del producto" styleClass="campo-formulario"/>
+                        <ImageView fx:id="imagen" fitWidth="250" fitHeight="188" preserveRatio="true"/>
+                        <Button fx:id="adjuntarImagen" text="Adjuntar o cambiar foto" onAction="#adjuntarImagen"/>
+                    </VBox>
                     <Separator/>
                     <Label text="Receta por unidad" styleClass="subtitulo"/>
                     <GridPane hgap="12" vgap="8">
