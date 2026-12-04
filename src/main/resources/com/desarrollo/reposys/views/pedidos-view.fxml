@@ -74,15 +74,26 @@
                 <Label text="Ningún pedido seleccionado" styleClass="subtitulo"/>
                 <Label text="Elija una tarjeta o una fila para ver su ficha." styleClass="nota" wrapText="true"/>
             </VBox>
-            <VBox fx:id="fichaContenido" visible="false" managed="false">
+            <VBox fx:id="fichaContenido" visible="false" managed="false" VBox.vgrow="ALWAYS">
                 <VBox styleClass="ficha-cabecera">
                     <Label fx:id="lblFichaNumero" styleClass="ficha-numero"/>
                     <Label fx:id="lblFichaProducto" styleClass="ficha-producto" wrapText="true"/>
                 </VBox>
+                <!-- El cuerpo se desplaza si no cabe; la cabecera queda fija -->
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="formulario-scroll"
+                            VBox.vgrow="ALWAYS" minHeight="0">
                 <VBox styleClass="ficha-cuerpo">
                     <HBox fx:id="boxFichaEstado"/>
                     <Label fx:id="lblFichaCliente" styleClass="ficha-dato" wrapText="true"/>
                     <Label fx:id="lblFichaEntrega" styleClass="ficha-dato"/>
+                    <VBox fx:id="boxFichaPersonalizacion" styleClass="ficha-nota" spacing="2" visible="false" managed="false">
+                        <Label text="Personalización" styleClass="ficha-nota-titulo"/>
+                        <Label fx:id="lblFichaPersonalizacion" styleClass="ficha-nota-texto" wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                    <VBox fx:id="boxFichaNotas" styleClass="ficha-nota" spacing="2" visible="false" managed="false">
+                        <Label text="Notas del pedido" styleClass="ficha-nota-titulo"/>
+                        <Label fx:id="lblFichaNotas" styleClass="ficha-nota-texto" wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
                     <Separator/>
                     <Label fx:id="lblFichaTotal" styleClass="ficha-dato"/>
                     <Label fx:id="lblFichaPagado" styleClass="ficha-dato"/>
@@ -97,6 +108,7 @@
                     <Button fx:id="btnGuardarEstado" text="Guardar estado" onAction="#guardarEstado"
                             styleClass="boton-primario" maxWidth="Infinity"/>
                 </VBox>
+                </ScrollPane>
             </VBox>
         </VBox>
     </HBox>

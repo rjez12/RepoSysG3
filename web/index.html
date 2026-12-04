@@ -87,8 +87,10 @@
                 <div class="fila">
                     <div class="campo">
                         <label for="telefono">Teléfono</label>
-                        <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel"
-                               placeholder="8888-8888" maxlength="20" required>
+                        <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="numeric"
+                               placeholder="8888-8888" maxlength="14" pattern="[2578][0-9]{3}-?[0-9]{4}"
+                               aria-describedby="ayuda-telefono error-telefono" required>
+                        <p class="ayuda" id="ayuda-telefono">Número de Nicaragua (+505), 8 dígitos.</p>
                         <p class="error" id="error-telefono"></p>
                     </div>
                     <div class="campo">
@@ -99,9 +101,13 @@
                     </div>
                 </div>
                 <div class="campo">
-                    <label for="direccion">Dirección</label>
+                    <label for="direccion">Dirección en Managua</label>
                     <input id="direccion" name="direccion" autocomplete="street-address" maxlength="200"
-                           aria-describedby="error-direccion" required>
+                           list="barrios-managua"
+                           placeholder="Ej. Bolonia, de la rotonda El Güegüense 2 c. al sur, casa verde"
+                           aria-describedby="ayuda-direccion error-direccion" required>
+                    <datalist id="barrios-managua"></datalist>
+                    <p class="ayuda" id="ayuda-direccion" aria-live="polite">Escriba el barrio o residencial y las señas. Solo entregamos dentro de Managua.</p>
                     <p class="error" id="error-direccion"></p>
                 </div>
             </fieldset>

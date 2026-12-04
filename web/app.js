@@ -12,7 +12,34 @@
     const cfg = window.REPOSYS_CONFIG;
     const $ = (id) => document.getElementById(id);
     const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O ni 1/I para dictarlo sin confusión
-    const TELEFONO = /^[0-9 +\-]{7,20}$/;
+    // Nicaragua: 8 dígitos; fijos empiezan con 2, celulares con 5, 7 u 8
+    // Barrios, residenciales y colonias conocidos de Managua (para sugerir y reconocer)
+    const BARRIOS = [
+        "Altamira", "Altamira d'Este", "Bello Horizonte", "Bolonia", "Batahola Norte", "Batahola Sur",
+        "Ciudad Jardín", "Colonia Centroamérica", "Colonia Los Robles", "Colonia Máximo Jerez",
+        "Colonia Nicarao", "Colonia Primero de Mayo", "Colonia Tenderí", "Linda Vista", "Los Robles",
+        "Las Colinas", "Las Palmas", "Las Brisas", "Monseñor Lezcano", "Reparto San Juan",
+        "Villa Fontana", "Villa Libertad", "Villa Venezuela", "Villa Flor", "Villa Reconciliación",
+        "Ciudad Sandino", "Ciudad Belén", "Jardines de Veracruz", "Las Mercedes", "Larreynaga",
+        "Barrio Riguero", "Barrio San Judas", "Barrio Santa Ana", "Barrio Martha Quezada",
+        "Barrio Campo Bruce", "Barrio Hialeah", "Barrio Jorge Dimitrov", "Barrio Acahualinca",
+        "Barrio Open Tres", "Barrio Américas", "Américas Uno", "Américas Dos", "Américas Tres",
+        "Américas Cuatro", "Residencial Los Robles", "Residencial Lomas de Monserrat",
+        "Residencial Santo Domingo", "Residencial Las Colinas", "Residencial Bolonia",
+        "Residencial Pancasán", "Residencial Planes de Altamira", "Residencial Villa Fontana",
+        "Carretera a Masaya", "Carretera Norte", "Carretera Sur", "Pista Suburbana",
+        "Km 8 Carretera Sur", "Sabana Grande", "Waspán", "Santo Domingo", "Lomas de Guadalupe",
+        "Reparto Schick", "Rubenia", "Memorial Sandino", "Cristo Rey", "Barrio Monseñor Lezcano",
+        "Los Laureles", "Camino de Oriente", "Altos de Santo Domingo", "Bosques de Altamira",
+        "Barrio La Fuente", "Barrio Ducualí", "Barrio Domitila Lugo", "Colonia Miguel Bonilla",
+        "Colonia 14 de Septiembre", "Colonia Independencia", "Mercado Oriental", "Mercado Huembes",
+        "Mercado Roberto Huembes", "Mercado Israel Lewites", "Mercado Iván Montenegro",
+        "Metrocentro", "Galerías Santo Domingo", "Plaza Inter", "Rotonda El Güegüense",
+        "Rotonda Rubén Darío", "Rotonda Jean Paul Genie", "Rotonda Bello Horizonte",
+        "Rotonda Cristo Rey", "Rotonda Santo Domingo", "UCA", "UNI", "UNAN Managua"
+    ];
+
+    const TELEFONO = /^[2578]\d{3}-\d{4}$/;
     const CORREO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     const ANTICIPACION_MS = 24 * 60 * 60 * 1000 + 10 * 60 * 1000; // un día y 10 min de margen
     const ESTADOS = {
@@ -58,6 +85,9 @@
         $("copiar").addEventListener("click", copiarCodigo);
         ["nombre", "telefono", "correo", "direccion", "cantidad"].forEach(id =>
             $(id).addEventListener("input", () => limpiarError(id)));
+        $("telefono").addEventListener("input", formatearTelefono);
+        $("direccion").addEventListener("input", reconocerDireccion);
+        $("barrios-managua").innerHTML = BARRIOS.map(b => "<option value=\"" + b + ", \">").join("");
 
         const ultimo = leerUltimoCodigo();
         if (ultimo) {
@@ -294,17 +324,56 @@
             error("nombre", "Escriba su nombre.");
         }
         if (!TELEFONO.test($("telefono").value.trim())) {
-            error("telefono", "Teléfono de 7 a 20 dígitos (puede usar espacios o guiones).");
+            error("telefono", "Escriba un número de Nicaragua de 8 dígitos que empiece con 2, 5, 7 u 8.");
         }
         const correo = $("correo").value.trim();
         if (correo && !CORREO.test(correo)) {
             error("correo", "Revise el correo o déjelo en blanco.");
         }
         const direccion = $("direccion").value.trim();
-        if (!direccion || direccion.length > 200) {
-            error("direccion", "Escriba su dirección (máximo 200 caracteres).");
+        if (direccion.length < 8) {
+            error("direccion", "Escriba el barrio o residencial y las señas para llegar.");
         }
         return ok;
+    }
+
+    // Deja solo dígitos (quita un +505 inicial) y los muestra como 8888-8888
+    function formatearTelefono() {
+        const campo = $("telefono");
+        let d = campo.value.replace(/\D/g, "");
+        if (d.length > 8 && d.startsWith("505")) {
+            d = d.slice(3);
+        }
+        d = d.slice(0, 8);
+        campo.value = d.length > 4 ? d.slice(0, 4) + "-" + d.slice(4) : d;
+    }
+
+    // Reconoce el barrio o residencial escrito y lo muestra debajo del campo
+    function normalizar(t) {
+        return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    }
+
+    function barrioReconocido(texto) {
+        const t = normalizar(texto);
+        // El nombre más largo gana (p. ej. "Altamira d'Este" antes que "Altamira")
+        return BARRIOS.filter(b => t.includes(normalizar(b)))
+                      .sort((x, y) => y.length - x.length)[0] || null;
+    }
+
+    function reconocerDireccion() {
+        const texto = $("direccion").value.trim();
+        const barrio = barrioReconocido(texto);
+        $("ayuda-direccion").textContent = barrio
+            ? "✓ Reconocido: " + barrio + ", Managua."
+            : texto.length >= 3
+                ? "No reconocimos el barrio; puede seguir, lo confirmaremos por teléfono."
+                : "Escriba el barrio o residencial y las señas. Solo entregamos dentro de Managua.";
+    }
+
+    // Agrega ", Managua" si el cliente no lo escribió (columna direccion, máx. 200)
+    function direccionCompleta() {
+        const texto = $("direccion").value.trim();
+        return (/managua/i.test(texto) ? texto : texto + ", Managua").slice(0, 200);
     }
 
     function limpiarError(id) {
@@ -332,7 +401,7 @@
             nombre_cliente: $("nombre").value.trim(),
             telefono: $("telefono").value.trim(),
             correo: $("correo").value.trim() || null,
-            direccion: $("direccion").value.trim(),
+            direccion: direccionCompleta(),
             producto: p.nombre,
             cantidad: parseInt($("cantidad").value, 10),
             personalizacion: $("personalizacion").value.trim() || null,
@@ -435,6 +504,7 @@
 
     function nuevoPedido() {
         $("formulario").reset();
+        reconocerDireccion();
         prepararFechaYHoraSinDuplicar();
         actualizarTotal();
         $("seccion-confirmacion").hidden = true;
