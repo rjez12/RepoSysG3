@@ -443,6 +443,9 @@
         if (m.includes("no está disponible")) {
             return m + " Recargue la página para ver el catálogo actualizado.";
         }
+        if (m.includes("limite_pedidos")) {
+            return "Recibimos varios pedidos seguidos con estos datos. Espere un rato o llámenos para confirmar.";
+        }
         if (m.includes("ck_entrega_futura")) {
             return "La entrega debe ser con al menos un día de anticipación.";
         }

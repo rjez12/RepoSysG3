@@ -1,5 +1,5 @@
 // Lógica de la Edge Function consultar-estado, sin dependencias de Deno
-// (así se prueba con Node: node --test supabase/functions/pruebas).
+// (así se prueba con Node: node --test supabase/functions/pruebas/funciones.test.ts).
 
 /** Lo único que el público puede ver de un pedido: nada de nombre, teléfono ni correo. */
 export interface EstadoPublico {

@@ -25,9 +25,10 @@ public class ClienteService {
         if (cliente.getNombre() == null || cliente.getNombre().isBlank()) {
             throw new ReglaNegocioException("El nombre del cliente es obligatorio.");
         }
-        if (cliente.getTelefono() != null && !cliente.getTelefono().isBlank()
-                && !cliente.getTelefono().matches("[0-9 +\\-]{7,20}")) {
-            throw new ReglaNegocioException("El teléfono sólo puede contener números, espacios, + o -.");
+        if (cliente.getTelefono() != null && !cliente.getTelefono().isBlank()) {
+            cliente.setTelefono(com.desarrollo.reposys.util.Telefono.normalizar(cliente.getTelefono())
+                    .orElseThrow(() -> new ReglaNegocioException(
+                            "Escriba un teléfono de Nicaragua de 8 dígitos que empiece con 2, 5, 7 u 8.")));
         }
         cliente.setNombre(cliente.getNombre().trim());
         return JPAUtil.transaccion(em -> clienteDAO.guardar(em, cliente, cliente.getId() == null));
