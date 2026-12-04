@@ -128,6 +128,17 @@ export function armarCorreo(p: FilaPedido, negocio: string, telefonoNegocio: str
   return { para: p.correo!, asunto: `Su pedido ${p.codigo} está listo`, html, texto };
 }
 
+/** Compara en tiempo constante para no revelar el secreto por lo que tarda en responder. */
+function iguales(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a);
+  const y = new TextEncoder().encode(b);
+  let dif = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    dif |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  }
+  return dif === 0;
+}
+
 function json(estado: number, cuerpo: unknown): Response {
   return new Response(JSON.stringify(cuerpo), {
     status: estado,
@@ -140,7 +151,7 @@ export async function procesar(req: Request, deps: Dependencias): Promise<Respon
     return json(405, { error: "Use POST." });
   }
   // Autenticar el webhook con su secreto.
-  if (!deps.secreto || req.headers.get("x-reposys-secreto") !== deps.secreto) {
+  if (!deps.secreto || !iguales(req.headers.get("x-reposys-secreto") ?? "", deps.secreto)) {
     return json(401, { error: "No autorizado." });
   }
   let evento: EventoWebhook;

@@ -1,5 +1,5 @@
 // Vercel genera config.js con la URL y la clave pública de Supabase.
-import { writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,7 +29,14 @@ const config = {
   horaCierre: env("REPOSYS_HORA_CIERRE", "18:00"),
 };
 
-const destino = join(dirname(fileURLToPath(import.meta.url)), "config.js");
+// Solo se publican los archivos del sitio (no este script, vercel.json ni config.example.js)
+const carpeta = dirname(fileURLToPath(import.meta.url));
+const salida = join(carpeta, "publico");
+mkdirSync(salida, { recursive: true });
+for (const archivo of ["index.html", "app.js", "estilos.css"]) {
+  copyFileSync(join(carpeta, archivo), join(salida, archivo));
+}
+const destino = join(salida, "config.js");
 writeFileSync(destino,
   "// Generado por generar-config.mjs al publicar. No editar a mano.\n" +
   "window.REPOSYS_CONFIG = " + JSON.stringify(config, null, 2) + ";\n");

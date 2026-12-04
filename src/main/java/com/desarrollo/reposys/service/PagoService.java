@@ -23,6 +23,10 @@ public class PagoService {
             throw new ReglaNegocioException("Seleccione el método de pago.");
         }
         return JPAUtil.transaccion(em -> {
+            // Bloquea el pedido: dos equipos no pueden abonar a la vez y superar el saldo
+            if (em.find(Pedido.class, pedidoId, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE) == null) {
+                throw new ReglaNegocioException("El pedido no existe.");
+            }
             Pedido pedido = pedidoDAO.buscarCompleto(em, pedidoId)
                     .orElseThrow(() -> new ReglaNegocioException("El pedido no existe."));
             if (pedido.getEstado() == EstadoPedido.CANCELADO) {

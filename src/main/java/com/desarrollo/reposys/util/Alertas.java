@@ -21,7 +21,7 @@ public final class Alertas {
         if (e instanceof ReglaNegocioException) {
             advertencia(e.getMessage());
         } else {
-            e.printStackTrace();
+            System.getLogger(Alertas.class.getName()).log(System.Logger.Level.ERROR, "Error inesperado", e);
             mostrar(Alert.AlertType.ERROR, "Error", "Ocurrió un error inesperado:\n" + e.getMessage());
         }
     }

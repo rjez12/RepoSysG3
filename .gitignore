@@ -5,12 +5,14 @@ config.properties
 .env.*
 !config.example.properties
 web/config.js
+web/publico/
 
 ### Respaldos de la base de datos (pueden contener datos de clientes) ###
 respaldos/
 *.backup
 *.dump
 *.sql.gz
+docs/base-de-datos.zip
 
 ### Compilación (Maven) ###
 target/
